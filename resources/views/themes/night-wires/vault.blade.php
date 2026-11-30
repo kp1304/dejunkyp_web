@@ -1,16 +1,6 @@
 <x-layouts.site :title="$note->title.' - dejunkyp'" class="nv-page">
     <div class="nv-app">
-        <header class="nv-top">
-            <span class="nv-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <a class="nv-home" href="{{ route('canvas') }}">Back to PC</a>
-            <nav class="nv-tabs" aria-label="Site areas">
-                @foreach ($areas as $slug => $item)
-                    <a href="{{ $item['url'] }}" @class(['nv-tab', 'is-active' => $slug === $area]) @if ($slug === $area) aria-current="page" @endif>{{ $item['title'] }}</a>
-                @endforeach
-            </nav>
-            @php($online = collect($servers)->where('online', true)->count())
-            <p class="nv-status"><i aria-hidden="true"></i>homelab {{ $online }}/{{ count($servers) }} up</p>
-        </header>
+        <x-themes.night-wires.vault-top :area="$area" :areas="$areas" :servers="$servers" />
 
         <nav class="nv-side" aria-label="Notes in {{ $areas[$area]['title'] }}">
             <p class="nv-vault">dejunkyp vault</p>
@@ -46,19 +36,9 @@
 
                 @if ($note->properties)
                     <dl class="nv-props">
-                        @foreach ($note->properties as $key => $value)
+                        @foreach (array_keys($note->properties) as $key)
                             <dt>{{ $key }}</dt>
-                            <dd>
-                                @if ($key === 'tags')
-                                    @foreach ($note->tags as $tag)
-                                        <span class="nv-pill">#{{ $tag }}</span>
-                                    @endforeach
-                                @elseif (\App\Content\Note::isUrl($value))
-                                    <a class="nv-prop-link" href="{{ $value }}" rel="noopener">{{ preg_replace('#\Ahttps?://(www\.)?#', '', rtrim($value, '/')) }}</a>
-                                @else
-                                    {{ $value }}
-                                @endif
-                            </dd>
+                            <dd><x-themes.night-wires.prop-value :note="$note" :key="$key" /></dd>
                         @endforeach
                     </dl>
                 @endif
@@ -69,31 +49,6 @@
             </article>
         </main>
 
-        <aside class="nv-right" aria-label="Note info">
-            <section>
-                <h2 class="nv-side__label">Site graph</h2>
-                <div class="nv-graph" data-graph='@json(['nodes' => $graph['nodes'], 'edges' => $graph['edges'], 'current' => $graphCurrent])'></div>
-            </section>
-
-            @if (count($note->headings) > 1)
-                <section>
-                    <h2 class="nv-side__label">Outline</h2>
-                    <ul class="nv-outline">
-                        @foreach ($note->headings as $heading)
-                            <li class="nv-outline__h{{ $heading['level'] }}"><a href="#{{ $heading['id'] }}">{{ $heading['text'] }}</a></li>
-                        @endforeach
-                    </ul>
-                </section>
-            @endif
-
-            <section>
-                <h2 class="nv-side__label">Linked mentions</h2>
-                @forelse ($backlinks as $item)
-                    <a class="nv-backlink" href="{{ $vault->noteUrl($area, $item->slug) }}">{{ $item->title }}</a>
-                @empty
-                    <p class="nv-muted">No linked mentions.</p>
-                @endforelse
-            </section>
-        </aside>
+        <x-themes.night-wires.vault-right :area="$area" :note="$note" :backlinks="$backlinks" :graph="$graph" :graph-current="$graphCurrent" :vault="$vault" />
     </div>
 </x-layouts.site>

@@ -36,6 +36,11 @@ return [
             ],
             'switch' => ['x' => 300, 'y' => -80],
             'treasure' => ['x' => 470, 'y' => 368],
+            // How the theme draws each area's vault page. "notes" is the Obsidian
+            // look; "database" shows the notes as rows in a database client.
+            'areas' => [
+                'projects' => ['layout' => 'database', 'columns' => ['role', 'kind', 'by', 'tech']],
+            ],
         ],
 
     ],

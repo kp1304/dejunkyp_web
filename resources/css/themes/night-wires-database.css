@@ -1,0 +1,325 @@
+/*
+ * Night Wires theme: the "database" vault layout. An area's notes are rows
+ * in a database client: tables on the left, a query, the result grid and
+ * the open record underneath. Shares the vault's top bar and right pane.
+ */
+
+[data-theme='night-wires'] {
+    .nd-app {
+        --nd-grid: #0b1736;
+        --nd-row: #0e1b40;
+    }
+
+    /* Schema: connection, tables and columns */
+    .nd-conn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 8px 16px !important;
+        font: 22px var(--font-screen);
+    }
+
+    .nd-conn i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--color-dj-green);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-dj-green) 25%, transparent);
+    }
+
+    .nd-tables,
+    .nd-tables ul,
+    .nd-columns {
+        padding: 0;
+        list-style: none;
+    }
+
+    .nd-tables {
+        margin-bottom: 20px !important;
+    }
+
+    .nd-table,
+    .nd-view {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 3px 10px 3px 30px;
+        border-radius: 6px;
+        background-repeat: no-repeat;
+        color: var(--nv-soft) !important;
+        font: 19px var(--font-screen);
+        text-decoration: none;
+    }
+
+    /* A tiny grid icon drawn with gradients: a header bar over two rows. */
+    .nd-table {
+        background-image:
+            linear-gradient(var(--color-dj-blue), var(--color-dj-blue)),
+            linear-gradient(currentColor, currentColor),
+            linear-gradient(currentColor, currentColor);
+        background-size: 12px 3px, 12px 1.5px, 12px 1.5px;
+        background-position: 10px 9px, 10px 14px, 10px 19px;
+    }
+
+    .nd-view {
+        margin-left: 14px;
+        padding-left: 28px;
+        background-image: linear-gradient(var(--nv-edge), var(--nv-edge));
+        background-size: 10px 1.5px;
+        background-position: 10px 50%;
+    }
+
+    .nd-table span,
+    .nd-view span,
+    .nd-columns span {
+        color: var(--nv-faint);
+    }
+
+    .nd-table:hover,
+    .nd-view:hover {
+        background-color: var(--nv-hover);
+        color: var(--color-dj-text) !important;
+    }
+
+    .nd-table.is-active {
+        background-color: color-mix(in srgb, var(--color-dj-blue) 18%, transparent);
+        color: var(--color-dj-text) !important;
+    }
+
+    .nd-columns li {
+        display: flex;
+        justify-content: space-between;
+        padding: 1px 10px;
+        color: var(--nv-soft);
+        font: 18px var(--font-screen);
+    }
+
+    /* Main column */
+    .nd-main {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+        padding: 18px clamp(14px, 2.4vw, 28px) 48px;
+        overflow: auto;
+    }
+
+    .nd-editor,
+    .nd-grid {
+        min-width: 0;
+    }
+
+    .nd-editor {
+        flex: none;
+        overflow: hidden;
+        border: 2px solid var(--nv-edge);
+        border-radius: 10px;
+        background: #071027;
+    }
+
+    .nd-editor__tab {
+        display: inline-block;
+        margin: 0;
+        padding: 4px 14px;
+        border-right: 2px solid var(--nv-edge);
+        border-bottom: 2px solid var(--nv-edge);
+        border-radius: 0 0 8px 0;
+        background: var(--nv-side);
+        color: var(--nv-soft);
+        font: 18px var(--font-screen);
+    }
+
+    .nd-editor pre {
+        margin: 0;
+        padding: 10px 16px 12px 12px;
+        overflow-x: auto;
+        color: var(--color-dj-text);
+        font: 21px/1.2 var(--font-screen);
+    }
+
+    .nd-kw {
+        color: var(--color-dj-blue);
+    }
+
+    .nd-str {
+        color: var(--color-dj-orange);
+    }
+
+    .nd-comment {
+        color: var(--nv-faint);
+    }
+
+    /* Result grid */
+    .nd-grid {
+        flex: none;
+        overflow-x: auto;
+        border: 2px solid var(--nv-edge);
+        border-radius: 10px;
+        background: var(--nd-grid);
+    }
+
+    .nd-grid table {
+        width: 100%;
+        border-collapse: collapse;
+        font: 19px/1.15 var(--font-screen);
+        white-space: nowrap;
+    }
+
+    .nd-grid th,
+    .nd-grid td {
+        padding: 6px 14px 6px 10px;
+        border-right: 1px solid var(--nv-edge);
+        border-bottom: 1px solid var(--nv-edge);
+        text-align: left;
+        font-weight: 400;
+    }
+
+    .nd-grid th:last-child,
+    .nd-grid td:last-child {
+        border-right: 0;
+    }
+
+    .nd-grid thead th {
+        position: sticky;
+        top: 0;
+        background: var(--nv-side);
+        color: var(--color-dj-lilac);
+    }
+
+    .nd-grid tbody th a {
+        color: var(--color-dj-text) !important;
+        text-decoration: none;
+    }
+
+    .nd-grid tbody th a:hover {
+        color: var(--color-dj-blue) !important;
+    }
+
+    .nd-grid tbody tr:hover {
+        background: var(--nd-row);
+    }
+
+    .nd-grid tr.is-current {
+        background: color-mix(in srgb, var(--color-dj-orange) 14%, transparent);
+        box-shadow: inset 4px 0 0 var(--color-dj-orange);
+    }
+
+    .nd-grid tr.is-current th a {
+        color: var(--color-dj-orange) !important;
+    }
+
+    .nd-grid__group th {
+        padding-top: 10px;
+        background: #091330;
+        color: var(--color-dj-blue);
+        font-size: 17px;
+        scroll-margin-top: 40px;
+    }
+
+    .nd-grid__group th::before {
+        content: '▸ ';
+        color: var(--nv-faint);
+    }
+
+    .nd-rownum {
+        width: 1%;
+        color: var(--nv-faint);
+        text-align: right !important;
+    }
+
+    .nd-null {
+        color: #4a5a85;
+        font-style: italic;
+    }
+
+    .nd-grid .nv-pill {
+        font: 17px var(--font-screen);
+    }
+
+    .nd-statusbar {
+        display: flex;
+        justify-content: space-between;
+        margin: -8px 2px 0;
+        color: var(--nv-faint);
+        font: 18px var(--font-screen);
+    }
+
+    /* Open record */
+    .nd-record {
+        padding: 16px clamp(14px, 2.4vw, 26px) 8px;
+        border: 2px solid var(--nv-edge);
+        border-top: 4px solid var(--color-dj-orange);
+        border-radius: 10px;
+        background: var(--nv-pane);
+    }
+
+    .nd-record__label {
+        margin: 0;
+        color: var(--color-dj-orange);
+        font: 18px var(--font-screen);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .nd-record h1 {
+        margin: 0 0 14px;
+        font-size: clamp(30px, 3.6vw, 40px);
+        font-weight: 800;
+        line-height: 1.05;
+    }
+
+    .nd-fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 10px;
+        margin: 0 0 10px;
+    }
+
+    .nd-fields dt {
+        color: var(--nv-faint);
+        font: 17px var(--font-screen);
+    }
+
+    .nd-fields dd {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-height: 34px;
+        margin: 2px 0 0;
+        padding: 4px 10px;
+        border: 1.5px solid var(--nv-edge);
+        border-radius: 6px;
+        background: #0a1534;
+        font-size: 15px;
+    }
+
+    @media (max-width: 720px) {
+        .nd-columns,
+        .nd-conn {
+            display: none !important;
+        }
+
+        .nd-tables {
+            display: flex;
+            gap: 6px;
+            margin: 0 !important;
+            overflow-x: auto;
+        }
+
+        .nd-tables > li,
+        .nd-tables ul {
+            display: flex;
+            gap: 6px;
+        }
+
+        .nd-table,
+        .nd-view {
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .nd-main {
+            overflow: visible;
+        }
+    }
+}

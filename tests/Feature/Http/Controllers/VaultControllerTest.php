@@ -85,6 +85,18 @@ class VaultControllerTest extends TestCase
         $response->assertSeeInOrder(['Linked mentions', 'About me']);
     }
 
+    public function test_theme_can_show_an_area_as_a_database_table(): void
+    {
+        config(['themes.themes.night-wires.areas.about' => ['layout' => 'database', 'columns' => ['link', 'motto']]]);
+
+        $response = $this->get('/about/example-com');
+
+        $response->assertOk();
+        $response->assertSeeInOrder(['FROM</span> about', 'fixture_group', 'example.com', 'example.com/page'], false);
+        $response->assertSee('<span class="nd-null">NULL</span>', false);
+        $response->assertSee('<tr class="is-current">', false);
+    }
+
     public function test_unknown_note_returns_404(): void
     {
         $response = $this->get('/about/does-not-exist');

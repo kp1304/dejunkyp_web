@@ -19,7 +19,10 @@ class VaultController extends Controller
 
         abort_if($current === null || ($note !== null && $current->isIndex()), 404);
 
-        return view($themes->view('vault'), [
+        $design = $themes->settings()['areas'][$area] ?? [];
+        $layout = $design['layout'] ?? 'notes';
+
+        return view($themes->view($layout === 'notes' ? 'vault' : "vault-{$layout}"), [
             'area' => $area,
             'note' => $current,
             'notes' => $vault->notes($area),
@@ -33,6 +36,7 @@ class VaultController extends Controller
             'graph' => $graph->build(),
             'graphCurrent' => SiteGraph::nodeId($current),
             'vault' => $vault,
+            'columns' => $design['columns'] ?? [],
         ]);
     }
 }
