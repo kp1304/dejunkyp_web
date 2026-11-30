@@ -166,6 +166,29 @@
         list-style: none;
     }
 
+    .nv-folder--sub {
+        padding-left: 18px;
+        font-size: 14px;
+    }
+
+    .nv-files:has(+ .nv-folder--sub) {
+        margin-bottom: 6px !important;
+    }
+
+    .nv-files--sub .nv-file {
+        padding-left: 40px;
+    }
+
+    .nv-files--sub .nv-file::before {
+        left: 25px;
+    }
+
+    .nv-prop-link {
+        color: var(--color-dj-blue) !important;
+        text-decoration: none;
+        border-bottom: 1px dashed color-mix(in srgb, var(--color-dj-blue) 60%, transparent);
+    }
+
     .nv-file {
         position: relative;
         display: block;
@@ -324,7 +347,19 @@
 
     .nv-markdown .callout p {
         margin: 0;
+    }
+
+    .nv-markdown .callout--quote p {
         font: 30px/1.1 var(--font-screen);
+    }
+
+    .nv-markdown .callout--info {
+        border-left-color: var(--color-dj-blue);
+        background: color-mix(in srgb, var(--color-dj-blue) 10%, transparent);
+    }
+
+    .nv-markdown .callout--info .callout__title {
+        color: var(--color-dj-blue);
     }
 
     .nv-markdown .callout .callout__title {

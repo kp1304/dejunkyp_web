@@ -16,13 +16,18 @@
             <p class="nv-vault">dejunkyp vault</p>
             <p class="nv-side__label">Files</p>
             <p class="nv-folder">{{ $area }} /</p>
-            <ul class="nv-files">
-                @foreach ($notes as $item)
-                    <li>
-                        <a href="{{ $vault->noteUrl($area, $item->slug) }}" @class(['nv-file', 'is-active' => $item->slug === $note->slug]) @if ($item->slug === $note->slug) aria-current="page" @endif>{{ $item->title }}</a>
-                    </li>
-                @endforeach
-            </ul>
+            @foreach ($notes->groupBy(fn ($item) => $item->group ?? '') as $group => $groupNotes)
+                @if ($group !== '')
+                    <p class="nv-folder nv-folder--sub">{{ $group }}</p>
+                @endif
+                <ul @class(['nv-files', 'nv-files--sub' => $group !== ''])>
+                    @foreach ($groupNotes as $item)
+                        <li>
+                            <a href="{{ $vault->noteUrl($area, $item->slug) }}" @class(['nv-file', 'is-active' => $item->slug === $note->slug]) @if ($item->slug === $note->slug) aria-current="page" @endif>{{ $item->title }}</a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endforeach
 
             @if ($tags)
                 <p class="nv-side__label">Tags</p>
@@ -48,6 +53,8 @@
                                     @foreach ($note->tags as $tag)
                                         <span class="nv-pill">#{{ $tag }}</span>
                                     @endforeach
+                                @elseif (\App\Content\Note::isUrl($value))
+                                    <a class="nv-prop-link" href="{{ $value }}" rel="noopener">{{ preg_replace('#\Ahttps?://(www\.)?#', '', rtrim($value, '/')) }}</a>
                                 @else
                                     {{ $value }}
                                 @endif

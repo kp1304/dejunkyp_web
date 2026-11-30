@@ -43,34 +43,39 @@ export default {
             return;
         }
 
-        // The area with the most notes sits left of the PC with its notes in a
-        // column at the far left; the other areas fan out on the right.
+        // The area being viewed sits left of the PC with its notes in a labelled
+        // column at the far left; other areas fan out on the right, their notes
+        // shown as small unlabelled dots so the map stays readable.
         const childrenOf = (id) => data.nodes.filter((n) => n.parent === id);
         const areas = data.nodes.filter((n) => n.kind === 'area');
-        const primary = [...areas].sort((a, b) => childrenOf(b.id).length - childrenOf(a.id).length)[0];
+        const currentArea = data.current.split('/')[0];
+        const primary = areas.find((a) => a.id === currentArea) ?? areas[0];
         const others = areas.filter((a) => a !== primary);
+        const hideLabel = new Set();
         const cx = W * 0.6;
         const cy = H / 2;
         const pos = { pc: [cx, cy] };
         const labelSide = {};
 
-        pos[primary.id] = [W * 0.36, cy];
+        pos[primary.id] = [W * 0.4, cy];
+        labelSide[primary.id] = 'above';
 
         others.forEach((area, i) => {
             const angle = (-110 + (220 * i) / Math.max(1, others.length - 1)) * (Math.PI / 180);
             pos[area.id] = [cx + Math.cos(angle) * W * 0.26, cy + Math.sin(angle) * H * 0.36];
 
             childrenOf(area.id).forEach((child, j, list) => {
-                const spread = angle + 0.5 * (j - (list.length - 1) / 2);
+                const spread = angle + (1.6 / Math.max(1, list.length - 1)) * (j - (list.length - 1) / 2);
                 pos[child.id] = [
-                    Math.min(W - 30, pos[area.id][0] + Math.cos(spread) * 40),
-                    Math.min(H - 24, Math.max(16, pos[area.id][1] + Math.sin(spread) * 40)),
+                    Math.min(W - 8, pos[area.id][0] + Math.cos(spread) * 26),
+                    Math.min(H - 8, Math.max(8, pos[area.id][1] + Math.sin(spread) * 26)),
                 ];
+                hideLabel.add(child.id);
             });
         });
 
         childrenOf(primary.id).forEach((child, i, list) => {
-            pos[child.id] = [W * 0.07, H * (0.14 + (0.72 * i) / Math.max(1, list.length - 1))];
+            pos[child.id] = [W * 0.07, H * (0.08 + (0.84 * i) / Math.max(1, list.length - 1))];
             labelSide[child.id] = 'right';
         });
 
@@ -97,14 +102,20 @@ export default {
             const fill = isHere ? 'var(--color-dj-orange)' : node.kind === 'note' ? '#9fb0d6' : 'var(--color-dj-blue)';
             const shape = node.kind === 'pc'
                 ? `<rect x="${x - 11}" y="${y - 9}" width="22" height="16" rx="2" fill="var(--color-dj-blue)" stroke="#000" stroke-width="2"/><rect x="${x - 3}" y="${y + 7}" width="6" height="4" fill="#000"/>`
-                : `<circle cx="${x}" cy="${y}" r="${isHere ? 9 : node.kind === 'area' ? 7 : 5}" fill="${fill}" stroke="#000" stroke-width="1.5" opacity="${dim ? 0.55 : 1}"/>`;
+                : `<circle cx="${x}" cy="${y}" r="${isHere ? 9 : node.kind === 'area' ? 7 : hideLabel.has(node.id) ? 3 : 5}" fill="${fill}" stroke="#000" stroke-width="1.5" opacity="${dim ? 0.55 : 1}"/>`;
 
-            const label = labelSide[node.id] === 'right'
-                ? `x="${x + 10}" y="${y + 5}" text-anchor="start"`
-                : `x="${x}" y="${y + (node.kind === 'pc' ? 25 : 20)}" text-anchor="middle"`;
+            if (hideLabel.has(node.id)) {
+                return `<a href="${escapeText(node.url)}" aria-label="${escapeText(node.label)}"><title>${escapeText(node.label)}</title>${shape}</a>`;
+            }
+
+            const label = {
+                right: `x="${x + 10}" y="${y + 5}" text-anchor="start"`,
+                above: `x="${x}" y="${y - 14}" text-anchor="middle"`,
+            }[labelSide[node.id]] ?? `x="${x}" y="${y + (node.kind === 'pc' ? 25 : 20)}" text-anchor="middle"`;
 
             return `<a href="${escapeText(node.url)}">${shape}<text ${label}
-                font-family="VT323, monospace" font-size="15" fill="${isHere ? '#f4f1ff' : '#9fb0d6'}">${escapeText(node.label)}</text></a>`;
+                font-family="VT323, monospace" font-size="15" fill="${isHere ? '#f4f1ff' : '#9fb0d6'}"
+                stroke="#0a1430" stroke-width="4" paint-order="stroke">${escapeText(node.label)}</text></a>`;
         }).join('');
 
         container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the whole site">${lines}${dots}</svg>`;

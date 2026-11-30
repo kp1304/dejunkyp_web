@@ -50,6 +50,32 @@ class VaultControllerTest extends TestCase
         $response->assertSee('<a href="'.route('vault', ['area' => 'about']).'">About me</a>', false);
     }
 
+    public function test_wikilink_with_a_dotted_title_reaches_its_note(): void
+    {
+        $response = $this->get('/about');
+
+        $response->assertOk();
+        $response->assertSee('<a href="'.route('vault', ['area' => 'about', 'note' => 'example-com']).'">example.com</a>', false);
+    }
+
+    public function test_link_property_renders_as_a_clickable_short_url(): void
+    {
+        $response = $this->get('/about/example-com');
+
+        $response->assertOk();
+        $response->assertSee('href="https://example.com/page"', false);
+        $response->assertSeeText('example.com/page');
+    }
+
+    public function test_grouped_notes_are_listed_under_their_group_in_the_sidebar(): void
+    {
+        $response = $this->get('/about');
+
+        $response->assertOk();
+        $response->assertSeeInOrder(['Games', 'Fixture group', 'example.com']);
+        $response->assertDontSee('<dt>group</dt>', false);
+    }
+
     public function test_note_page_lists_notes_that_link_to_it(): void
     {
         $response = $this->get('/about/games');

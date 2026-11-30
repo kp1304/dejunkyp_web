@@ -16,7 +16,7 @@ class Vault
     /**
      * Frontmatter keys used for structure rather than shown as properties.
      */
-    private const HIDDEN_PROPERTIES = ['title', 'order', 'display'];
+    private const HIDDEN_PROPERTIES = ['title', 'order', 'display', 'group'];
 
     /** @var array<string, Collection<string, Note>> */
     private array $loaded = [];
@@ -61,10 +61,10 @@ class Vault
         $linkTargets = [];
 
         foreach ($raw as $slug => $contents) {
-            $linkTargets[$slug] = $slug;
+            $linkTargets[$this->linkKey($slug)] = $slug;
 
             if (isset($this->splitFrontmatter($contents)[0]['title'])) {
-                $linkTargets[Str::slug($this->splitFrontmatter($contents)[0]['title'])] ??= $slug;
+                $linkTargets[$this->linkKey($this->splitFrontmatter($contents)[0]['title'])] ??= $slug;
             }
         }
 
@@ -104,7 +104,7 @@ class Vault
 
         $links = [];
         $markdown = preg_replace_callback('/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/', function (array $match) use ($area, $linkTargets, &$links): string {
-            $target = $linkTargets[Str::slug($match[1])] ?? null;
+            $target = $linkTargets[$this->linkKey($match[1])] ?? null;
             $label = $match[2] ?? $match[1];
 
             if ($target === null) {
@@ -137,7 +137,16 @@ class Vault
             headings: $headings,
             links: array_values(array_unique($links)),
             display: $frontmatter['display'] ?? null,
+            group: $frontmatter['group'] ?? null,
         );
+    }
+
+    /**
+     * "dejunkyp.com", "Dejunkyp com" and "dejunkyp-com" all name the same note.
+     */
+    private function linkKey(string $name): string
+    {
+        return Str::slug(preg_replace('/[^\pL\pN]+/u', ' ', $name));
     }
 
     /**

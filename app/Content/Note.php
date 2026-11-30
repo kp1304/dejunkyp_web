@@ -25,7 +25,16 @@ final readonly class Note
         public array $headings,
         public array $links,
         public ?string $display,
+        public ?string $group = null,
     ) {}
+
+    /**
+     * Whether a property value is a web link that should be clickable.
+     */
+    public static function isUrl(string $value): bool
+    {
+        return (bool) preg_match('#\Ahttps?://\S+\z#', $value);
+    }
 
     public function isIndex(): bool
     {
