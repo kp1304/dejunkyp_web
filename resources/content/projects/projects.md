@@ -24,4 +24,4 @@ Things I made, projects I've helped with, and tools I like enough to shout out.
 - [[PortWarp]]: share local servers without port forwarding
 - [[HexOS]]: a friendly home server OS
 - [[Nextcloud]]: your own cloud
-- [[Flow OS]]
+- [[Flow OS]]: Windows, Android and Mac apps on one Linux desktop
