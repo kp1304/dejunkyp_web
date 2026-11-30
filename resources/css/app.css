@@ -1,9 +1,24 @@
 @import 'tailwindcss';
+@import './themes/night-wires.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* static: themes and wire scripts pick colors by name at runtime, so always emit every token. */
+@theme static {
+    --font-hand: 'Shantell Sans', 'Comic Sans MS', 'Comic Neue', cursive;
+    --font-screen: 'VT323', ui-monospace, monospace;
+
+    --color-dj-night: #0a1430;
+    --color-dj-dot: #1f2f5c;
+    --color-dj-line: #283b70;
+    --color-dj-mist: #aebfe2;
+    --color-dj-text: #f4f1ff;
+    --color-dj-blue: #36bcf7;
+    --color-dj-purple: #2b1450;
+    --color-dj-lilac: #b48cff;
+    --color-dj-orange: #ff7a1a;
+    --color-dj-green: #2fdc6b;
+    --color-dj-ink: #0d0b12;
+    --color-dj-paper: #ffffff;
 }
