@@ -1,11 +1,6 @@
-@props(['area', 'note', 'backlinks', 'graph', 'graphCurrent', 'vault'])
+@props(['area', 'note', 'backlinks', 'vault'])
 
 <aside class="nv-right" aria-label="Note info">
-    <section>
-        <h2 class="nv-side__label">Site graph</h2>
-        <div class="nv-graph" data-graph='@json(['nodes' => $graph['nodes'], 'edges' => $graph['edges'], 'current' => $graphCurrent])'></div>
-    </section>
-
     @if (count($note->headings) > 1)
         <section>
             <h2 class="nv-side__label">Outline</h2>

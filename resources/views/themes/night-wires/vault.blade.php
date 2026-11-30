@@ -49,6 +49,8 @@
             </article>
         </main>
 
-        <x-themes.night-wires.vault-right :area="$area" :note="$note" :backlinks="$backlinks" :graph="$graph" :graph-current="$graphCurrent" :vault="$vault" />
+        <x-themes.night-wires.vault-right :area="$area" :note="$note" :backlinks="$backlinks" :vault="$vault" />
+
+        <x-themes.night-wires.graph-window :graph="$graph" :current="$graphCurrent" :layout="$graphLayout" />
     </div>
 </x-layouts.site>

@@ -32,8 +32,10 @@ const escapeText = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.ch
 
 export default {
     /**
-     * Whole-site graph: PC in the middle, areas around it, each area's notes
-     * fanned out behind it. The current note is orange, its wires light up.
+     * Whole-site graph, laid out like the canvas: the PC in the middle and
+     * each area in the direction its note sits from the PC (Projects up
+     * right, About me up left...). An area's notes fan out further along
+     * that same direction. The current note is orange and its wires light up.
      */
     drawGraph(container, data) {
         const W = container.clientWidth;
@@ -43,43 +45,53 @@ export default {
             return;
         }
 
-        // The area being viewed sits left of the PC with its notes in a labelled
-        // column at the far left; other areas fan out on the right, their notes
-        // shown as small unlabelled dots so the map stays readable.
+        const roomy = W > 560;
         const childrenOf = (id) => data.nodes.filter((n) => n.parent === id);
         const areas = data.nodes.filter((n) => n.kind === 'area');
-        const currentArea = data.current.split('/')[0];
-        const primary = areas.find((a) => a.id === currentArea) ?? areas[0];
-        const others = areas.filter((a) => a !== primary);
-        const hideLabel = new Set();
-        const cx = W * 0.6;
+        const here = data.current;
+        const currentArea = here.split('/')[0];
+        const cx = W / 2;
         const cy = H / 2;
         const pos = { pc: [cx, cy] };
-        const labelSide = {};
+        const hoverLabel = new Set();
 
-        pos[primary.id] = [W * 0.4, cy];
-        labelSide[primary.id] = 'above';
+        // Canvas note corners -> directions from the PC (notes are ~260x160).
+        const fallback = (i) => [Math.cos((i / areas.length) * 2 * Math.PI), Math.sin((i / areas.length) * 2 * Math.PI)];
+        const direction = (area, i) => {
+            const [x, y] = data.layout?.[area.id] ?? [];
 
-        others.forEach((area, i) => {
-            const angle = (-110 + (220 * i) / Math.max(1, others.length - 1)) * (Math.PI / 180);
-            pos[area.id] = [cx + Math.cos(angle) * W * 0.26, cy + Math.sin(angle) * H * 0.36];
+            return x === undefined ? fallback(i) : [x + 130, y + 80];
+        };
+        const vectors = areas.map(direction);
+        const reachX = Math.max(...vectors.map(([x]) => Math.abs(x)), 1);
+        const reachY = Math.max(...vectors.map(([, y]) => Math.abs(y)), 1);
+        const fit = (x, y, k) => [cx + (x / reachX) * (W / 2 - 14) * k, cy + (y / reachY) * (H / 2 - 14) * k];
+        const clamp = ([x, y]) => [Math.min(W - 8, Math.max(8, x)), Math.min(H - 8, Math.max(8, y))];
 
-            childrenOf(area.id).forEach((child, j, list) => {
-                const spread = angle + (1.6 / Math.max(1, list.length - 1)) * (j - (list.length - 1) / 2);
-                pos[child.id] = [
-                    Math.min(W - 8, pos[area.id][0] + Math.cos(spread) * 26),
-                    Math.min(H - 8, Math.max(8, pos[area.id][1] + Math.sin(spread) * 26)),
-                ];
-                hideLabel.add(child.id);
+        areas.forEach((area, i) => {
+            const [vx, vy] = vectors[i];
+            pos[area.id] = fit(vx, vy, 0.5);
+
+            const angle = Math.atan2(pos[area.id][1] - cy, pos[area.id][0] - cx);
+            const notes = childrenOf(area.id);
+            const isCurrent = area.id === currentArea;
+            const arc = Math.min(Math.PI * 0.9, 0.22 * notes.length);
+            const reach = Math.min(W, H) * (isCurrent ? 0.3 : 0.2);
+
+            notes.forEach((note, j) => {
+                const spread = notes.length > 1 ? angle - arc / 2 + (arc * j) / (notes.length - 1) : angle;
+                const stagger = notes.length > 6 && j % 2 ? 0.7 : 1;
+                pos[note.id] = clamp([
+                    pos[area.id][0] + Math.cos(spread) * reach * stagger,
+                    pos[area.id][1] + Math.sin(spread) * reach * stagger,
+                ]);
+
+                if (note.id !== here && !(roomy && isCurrent)) {
+                    hoverLabel.add(note.id);
+                }
             });
         });
 
-        childrenOf(primary.id).forEach((child, i, list) => {
-            pos[child.id] = [W * 0.07, H * (0.08 + (0.84 * i) / Math.max(1, list.length - 1))];
-            labelSide[child.id] = 'right';
-        });
-
-        const here = data.current;
         const near = new Set(data.edges.filter((e) => e.includes(here)).flat());
 
         const lines = data.edges.map(([a, b]) => {
@@ -91,30 +103,29 @@ export default {
             const [x2, y2] = pos[b];
             const hot = a === here || b === here;
 
-            return `<path d="M${x1},${y1} Q${(x1 + x2) / 2 + 10},${(y1 + y2) / 2 - 10} ${x2},${y2}" fill="none"
+            return `<path d="M${x1},${y1} Q${(x1 + x2) / 2 + 8},${(y1 + y2) / 2 - 8} ${x2},${y2}" fill="none"
                 stroke="${hot ? 'var(--color-dj-blue)' : '#22335f'}" stroke-width="${hot ? 2.5 : 1.5}"/>`;
         }).join('');
+
+        const fontSize = roomy ? 18 : 14;
 
         const dots = data.nodes.map((node) => {
             const [x, y] = pos[node.id] ?? [cx, cy];
             const isHere = node.id === here;
-            const dim = !isHere && !near.has(node.id);
+            const dim = !isHere && !near.has(node.id) && node.kind === 'note';
             const fill = isHere ? 'var(--color-dj-orange)' : node.kind === 'note' ? '#9fb0d6' : 'var(--color-dj-blue)';
+            const radius = isHere ? 7 : node.kind === 'area' ? 6 : node.parent === currentArea ? 4 : 3;
             const shape = node.kind === 'pc'
-                ? `<rect x="${x - 11}" y="${y - 9}" width="22" height="16" rx="2" fill="var(--color-dj-blue)" stroke="#000" stroke-width="2"/><rect x="${x - 3}" y="${y + 7}" width="6" height="4" fill="#000"/>`
-                : `<circle cx="${x}" cy="${y}" r="${isHere ? 9 : node.kind === 'area' ? 7 : hideLabel.has(node.id) ? 3 : 5}" fill="${fill}" stroke="#000" stroke-width="1.5" opacity="${dim ? 0.55 : 1}"/>`;
+                ? `<rect x="${x - 10}" y="${y - 8}" width="20" height="14" rx="2" fill="var(--color-dj-blue)" stroke="#000" stroke-width="2"/><rect x="${x - 3}" y="${y + 6}" width="6" height="4" fill="#000"/>`
+                : `<circle cx="${x}" cy="${y}" r="${roomy ? radius + 2 : radius}" fill="${fill}" stroke="#000" stroke-width="1.5" opacity="${dim ? 0.55 : 1}"/>`;
+            const below = y < H - 24;
+            const anchor = x < W * 0.2 ? 'start' : x > W * 0.8 ? 'end' : 'middle';
+            const labelX = anchor === 'start' ? x - 6 : anchor === 'end' ? x + 6 : x;
+            const labelY = below ? y + fontSize + 4 : y - 10;
 
-            if (hideLabel.has(node.id)) {
-                return `<a href="${escapeText(node.url)}" aria-label="${escapeText(node.label)}"><title>${escapeText(node.label)}</title>${shape}</a>`;
-            }
-
-            const label = {
-                right: `x="${x + 10}" y="${y + 5}" text-anchor="start"`,
-                above: `x="${x}" y="${y - 14}" text-anchor="middle"`,
-            }[labelSide[node.id]] ?? `x="${x}" y="${y + (node.kind === 'pc' ? 25 : 20)}" text-anchor="middle"`;
-
-            return `<a href="${escapeText(node.url)}">${shape}<text ${label}
-                font-family="VT323, monospace" font-size="15" fill="${isHere ? '#f4f1ff' : '#9fb0d6'}"
+            return `<a href="${escapeText(node.url)}"><title>${escapeText(node.label)}</title>${shape}<text x="${labelX}" y="${labelY}"
+                text-anchor="${anchor}" ${hoverLabel.has(node.id) ? 'class="is-hover-label"' : ''}
+                font-family="VT323, monospace" font-size="${fontSize}" fill="${isHere ? '#f4f1ff' : '#9fb0d6'}"
                 stroke="#0a1430" stroke-width="4" paint-order="stroke">${escapeText(node.label)}</text></a>`;
         }).join('');
 
