@@ -8,11 +8,14 @@
 
     body {
         margin: 0;
-        height: 100dvh;
-        overflow: hidden;
         background: var(--color-dj-night);
         color: var(--color-dj-text);
         font-family: var(--font-hand);
+    }
+
+    body.nw-canvas-page {
+        height: 100dvh;
+        overflow: hidden;
     }
 
     /* Header */
@@ -311,6 +314,22 @@
         color: #3c3456;
         font-size: 16px;
         line-height: 1.4;
+    }
+
+    .nw-note__open {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 2px 10px;
+        border: 2px solid #000;
+        border-radius: 8px;
+        background: var(--color-dj-orange);
+        color: var(--color-dj-ink);
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .nw-note {
+        text-decoration: none;
     }
 
     .nw-note__tape {

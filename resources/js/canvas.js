@@ -234,6 +234,11 @@ export function initCanvas(viewport, theme) {
             hasInteracted = false;
             history.replaceState(null, '', location.pathname + location.search);
             goHome(true);
+        } else if (target.matches('a[href]')) {
+            // Follow the wire: fly to the note first, then open it.
+            event.preventDefault();
+            focusNode(target.dataset.focus);
+            setTimeout(() => location.assign(target.href), reduceMotion ? 0 : 650);
         } else {
             focusNode(target.dataset.focus);
         }

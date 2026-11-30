@@ -1,0 +1,89 @@
+<?php
+
+namespace Tests\Feature\Http\Controllers;
+
+use Tests\TestCase;
+
+class VaultControllerTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+
+        config(['content.path' => base_path('tests/Fixtures/content')]);
+    }
+
+    public function test_area_index_renders_its_note_with_properties_in_file_order(): void
+    {
+        $response = $this->get('/about');
+
+        $response->assertOk();
+        $response->assertSee('<mark>D</mark>e<mark>J</mark>un<mark>K</mark>y<mark>P</mark>', false);
+        $response->assertSeeInOrder(['motto', 'Fixture motto', 'tags', '#gamer', '#helper', 'used to be', 'Fixture moderator']);
+    }
+
+    public function test_wikilinks_link_to_existing_notes_and_stay_plain_text_otherwise(): void
+    {
+        $response = $this->get('/about');
+
+        $response->assertOk();
+        $response->assertSee('<a href="'.route('vault', ['area' => 'about', 'note' => 'games']).'">games</a>', false);
+        $response->assertSeeText('Missing note');
+        $response->assertDontSee('/about/missing-note');
+    }
+
+    public function test_obsidian_callout_renders_as_a_callout_block(): void
+    {
+        $response = $this->get('/about');
+
+        $response->assertOk();
+        $response->assertSee('<blockquote class="callout callout--quote"><p class="callout__title">motto</p>', false);
+    }
+
+    public function test_wikilink_can_name_a_note_by_its_title(): void
+    {
+        $response = $this->get('/about/games');
+
+        $response->assertOk();
+        $response->assertSee('<a href="'.route('vault', ['area' => 'about']).'">About me</a>', false);
+    }
+
+    public function test_note_page_lists_notes_that_link_to_it(): void
+    {
+        $response = $this->get('/about/games');
+
+        $response->assertOk();
+        $response->assertSeeText('Fixture games');
+        $response->assertSeeInOrder(['Linked mentions', 'About me']);
+    }
+
+    public function test_unknown_note_returns_404(): void
+    {
+        $response = $this->get('/about/does-not-exist');
+
+        $response->assertNotFound();
+    }
+
+    public function test_index_note_is_not_reachable_under_its_own_slug(): void
+    {
+        $response = $this->get('/about/about');
+
+        $response->assertNotFound();
+    }
+
+    public function test_area_without_notes_returns_404(): void
+    {
+        $response = $this->get('/projects');
+
+        $response->assertNotFound();
+    }
+
+    public function test_path_that_is_not_a_site_area_returns_404(): void
+    {
+        $response = $this->get('/not-an-area');
+
+        $response->assertNotFound();
+    }
+}

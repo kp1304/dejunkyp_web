@@ -28,7 +28,88 @@ const tangle = (sx, sy, ex, ey, bend) => {
         + `S${mx - 120 * bend},${my - 80} ${mx - 30 * bend},${my + 50} S${ex + 90},${ey + 70 * bend} ${ex},${ey}`;
 };
 
+const escapeText = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 export default {
+    /**
+     * Whole-site graph: PC in the middle, areas around it, each area's notes
+     * fanned out behind it. The current note is orange, its wires light up.
+     */
+    drawGraph(container, data) {
+        const W = container.clientWidth;
+        const H = container.clientHeight;
+
+        if (!W) {
+            return;
+        }
+
+        // The area with the most notes sits left of the PC with its notes in a
+        // column at the far left; the other areas fan out on the right.
+        const childrenOf = (id) => data.nodes.filter((n) => n.parent === id);
+        const areas = data.nodes.filter((n) => n.kind === 'area');
+        const primary = [...areas].sort((a, b) => childrenOf(b.id).length - childrenOf(a.id).length)[0];
+        const others = areas.filter((a) => a !== primary);
+        const cx = W * 0.6;
+        const cy = H / 2;
+        const pos = { pc: [cx, cy] };
+        const labelSide = {};
+
+        pos[primary.id] = [W * 0.36, cy];
+
+        others.forEach((area, i) => {
+            const angle = (-110 + (220 * i) / Math.max(1, others.length - 1)) * (Math.PI / 180);
+            pos[area.id] = [cx + Math.cos(angle) * W * 0.26, cy + Math.sin(angle) * H * 0.36];
+
+            childrenOf(area.id).forEach((child, j, list) => {
+                const spread = angle + 0.5 * (j - (list.length - 1) / 2);
+                pos[child.id] = [
+                    Math.min(W - 30, pos[area.id][0] + Math.cos(spread) * 40),
+                    Math.min(H - 24, Math.max(16, pos[area.id][1] + Math.sin(spread) * 40)),
+                ];
+            });
+        });
+
+        childrenOf(primary.id).forEach((child, i, list) => {
+            pos[child.id] = [W * 0.07, H * (0.14 + (0.72 * i) / Math.max(1, list.length - 1))];
+            labelSide[child.id] = 'right';
+        });
+
+        const here = data.current;
+        const near = new Set(data.edges.filter((e) => e.includes(here)).flat());
+
+        const lines = data.edges.map(([a, b]) => {
+            if (!pos[a] || !pos[b]) {
+                return '';
+            }
+
+            const [x1, y1] = pos[a];
+            const [x2, y2] = pos[b];
+            const hot = a === here || b === here;
+
+            return `<path d="M${x1},${y1} Q${(x1 + x2) / 2 + 10},${(y1 + y2) / 2 - 10} ${x2},${y2}" fill="none"
+                stroke="${hot ? 'var(--color-dj-blue)' : '#22335f'}" stroke-width="${hot ? 2.5 : 1.5}"/>`;
+        }).join('');
+
+        const dots = data.nodes.map((node) => {
+            const [x, y] = pos[node.id] ?? [cx, cy];
+            const isHere = node.id === here;
+            const dim = !isHere && !near.has(node.id);
+            const fill = isHere ? 'var(--color-dj-orange)' : node.kind === 'note' ? '#9fb0d6' : 'var(--color-dj-blue)';
+            const shape = node.kind === 'pc'
+                ? `<rect x="${x - 11}" y="${y - 9}" width="22" height="16" rx="2" fill="var(--color-dj-blue)" stroke="#000" stroke-width="2"/><rect x="${x - 3}" y="${y + 7}" width="6" height="4" fill="#000"/>`
+                : `<circle cx="${x}" cy="${y}" r="${isHere ? 9 : node.kind === 'area' ? 7 : 5}" fill="${fill}" stroke="#000" stroke-width="1.5" opacity="${dim ? 0.55 : 1}"/>`;
+
+            const label = labelSide[node.id] === 'right'
+                ? `x="${x + 10}" y="${y + 5}" text-anchor="start"`
+                : `x="${x}" y="${y + (node.kind === 'pc' ? 25 : 20)}" text-anchor="middle"`;
+
+            return `<a href="${escapeText(node.url)}">${shape}<text ${label}
+                font-family="VT323, monospace" font-size="15" fill="${isHere ? '#f4f1ff' : '#9fb0d6'}">${escapeText(node.label)}</text></a>`;
+        }).join('');
+
+        container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the whole site">${lines}${dots}</svg>`;
+    },
+
     drawWires(svg, world) {
         const pc = boxOf(world.querySelector('[data-pc]'));
         const screenBottom = pc.y + pc.h * 0.78;

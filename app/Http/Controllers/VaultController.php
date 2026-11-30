@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Content\SiteContent;
+use App\Content\SiteGraph;
+use App\Content\Vault;
+use App\Themes\ThemeManager;
+use Illuminate\Contracts\View\View;
+
+class VaultController extends Controller
+{
+    /**
+     * Show one note of a site area's vault in the active theme.
+     */
+    public function __invoke(Vault $vault, SiteGraph $graph, SiteContent $content, ThemeManager $themes, string $area, ?string $note = null): View
+    {
+        $current = $vault->note($area, $note ?? $area);
+
+        abort_if($current === null || ($note !== null && $current->isIndex()), 404);
+
+        return view($themes->view('vault'), [
+            'area' => $area,
+            'note' => $current,
+            'notes' => $vault->notes($area),
+            'backlinks' => $vault->backlinks($current),
+            'tags' => $vault->tags($area),
+            'areas' => collect($content->nodes())->map(fn (array $node, string $slug) => [
+                'title' => $node['title'],
+                'url' => $vault->areaUrl($slug),
+            ]),
+            'servers' => $content->servers(),
+            'graph' => $graph->build(),
+            'graphCurrent' => SiteGraph::nodeId($current),
+            'vault' => $vault,
+        ]);
+    }
+}

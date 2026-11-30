@@ -1,7 +1,11 @@
 @props(['slug', 'node', 'layout'])
 
-<button
-    type="button"
+@php
+    $tag = $node['url'] ? 'a' : 'button';
+@endphp
+
+<{{ $tag }}
+    @if ($node['url']) href="{{ $node['url'] }}" @else type="button" @endif
     class="nw-note nw-note--{{ $layout['wire'] }}"
     data-node="{{ $slug }}"
     data-focus="{{ $slug }}"
@@ -19,5 +23,8 @@
         @endisset
         <span class="nw-note__title">{{ $node['title'] }}</span>
         <span class="nw-note__summary">{{ $node['summary'] }}</span>
+        @if ($node['url'])
+            <span class="nw-note__open">Open &rarr;</span>
+        @endif
     </span>
-</button>
+</{{ $tag }}>

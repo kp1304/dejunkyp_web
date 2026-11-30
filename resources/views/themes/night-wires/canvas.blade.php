@@ -1,4 +1,4 @@
-<x-layouts.site title="dejunkyp">
+<x-layouts.site title="dejunkyp" class="nw-canvas-page">
     <header class="nw-header">
         <p class="nw-header__name">dejunkyp</p>
         <p class="nw-header__hint">Drag to look around. Scroll or pinch to zoom. Follow a wire.</p>

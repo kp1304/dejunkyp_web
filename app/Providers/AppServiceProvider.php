@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Content\Vault;
 use App\Themes\ThemeManager;
 use Illuminate\Support\ServiceProvider;
 
@@ -13,6 +14,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(ThemeManager::class);
+        $this->app->scoped(Vault::class);
     }
 
     /**

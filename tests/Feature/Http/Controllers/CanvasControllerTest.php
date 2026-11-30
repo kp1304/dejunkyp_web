@@ -23,6 +23,17 @@ class CanvasControllerTest extends TestCase
         $response->assertSeeText(['About me', 'Projects', 'Music', 'Blog', 'Awesome links']);
     }
 
+    public function test_notes_open_their_vault_only_when_the_area_has_notes(): void
+    {
+        config(['content.path' => base_path('tests/Fixtures/content')]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('href="'.route('vault', ['area' => 'about']).'"', false);
+        $response->assertDontSee('href="'.url('/projects').'"', false);
+    }
+
     public function test_pc_and_switch_count_only_online_servers(): void
     {
         $this->instance(SiteContent::class, new class extends SiteContent

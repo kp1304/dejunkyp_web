@@ -2,14 +2,22 @@ import { initCanvas } from './canvas';
 import nightWires from './themes/night-wires';
 
 /**
- * Wire drawing per theme. A theme without its own entry uses the default.
+ * Drawing per theme. A theme without its own entry uses the default.
  */
-const wireThemes = {
+const drawingThemes = {
     'night-wires': nightWires,
 };
 
-const themeKey = document.documentElement.dataset.theme;
+const theme = drawingThemes[document.documentElement.dataset.theme] ?? drawingThemes['night-wires'];
 
 document.querySelectorAll('[data-canvas]').forEach((viewport) => {
-    initCanvas(viewport, wireThemes[themeKey] ?? wireThemes['night-wires']);
+    initCanvas(viewport, theme);
+});
+
+document.querySelectorAll('[data-graph]').forEach((container) => {
+    const data = JSON.parse(container.dataset.graph);
+    const draw = () => theme.drawGraph(container, data);
+
+    new ResizeObserver(draw).observe(container);
+    document.fonts?.ready.then(draw);
 });
