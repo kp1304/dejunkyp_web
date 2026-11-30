@@ -9,7 +9,8 @@ use Illuminate\Support\Str;
 /**
  * Reads the Obsidian-style Markdown vault: one folder per site area,
  * one .md file per note. The note named after its folder is the
- * area's index (about/about.md).
+ * area's index (about/about.md). Files starting with "_" are skipped,
+ * so a folder can keep a template next to its notes.
  */
 class Vault
 {
@@ -54,7 +55,7 @@ class Vault
         }
 
         $raw = collect($this->files->files($this->path($area)))
-            ->filter(fn ($file) => $file->getExtension() === 'md')
+            ->filter(fn ($file) => $file->getExtension() === 'md' && ! str_starts_with($file->getFilename(), '_'))
             ->mapWithKeys(fn ($file) => [$file->getFilenameWithoutExtension() => $this->files->get($file->getPathname())]);
 
         // [[links]] may name a note by file name or by its title, like Obsidian.
@@ -156,13 +157,13 @@ class Vault
      */
     private function splitFrontmatter(string $raw): array
     {
-        if (! preg_match('/\A---\R(.*?)\R---\R?(.*)\z/s', $raw, $match)) {
+        if (! preg_match('/\A---\R(.*?)\R---\R?(.*)\z/su', $raw, $match)) {
             return [[], $raw];
         }
 
         $frontmatter = [];
 
-        foreach (preg_split('/\R/', $match[1]) as $line) {
+        foreach (preg_split('/\R/u', $match[1]) as $line) {
             if (str_contains($line, ':')) {
                 [$key, $value] = explode(':', $line, 2);
                 $frontmatter[trim($key)] = trim($value);

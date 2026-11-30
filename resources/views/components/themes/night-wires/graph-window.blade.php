@@ -11,5 +11,5 @@
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"/></svg>
         </button>
     </header>
-    <div class="nv-graph" data-graph='@json($graphData)'></div>
+    <div class="nv-graph" data-graph='@json($graphData, JSON_INVALID_UTF8_SUBSTITUTE)'></div>
 </section>

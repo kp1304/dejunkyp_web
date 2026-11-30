@@ -15,7 +15,14 @@ document.querySelectorAll('[data-canvas]').forEach((viewport) => {
 });
 
 document.querySelectorAll('[data-graph]').forEach((container) => {
-    const data = JSON.parse(container.dataset.graph);
+    let data;
+
+    try {
+        data = JSON.parse(container.dataset.graph);
+    } catch {
+        return;
+    }
+
     const draw = () => theme.drawGraph(container, data);
 
     new ResizeObserver(draw).observe(container);
@@ -36,8 +43,47 @@ document.querySelectorAll('[data-graph-window]').forEach((win) => {
     button.addEventListener('click', () => toggle(!win.classList.contains('is-max')));
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && win.classList.contains('is-max')) {
+            // Escape shrinks the graph only; it must not also close a song window.
+            event.stopImmediatePropagation();
             toggle(false);
             button.focus();
         }
+    });
+});
+
+/**
+ * song.window: focus its close link, Escape closes it.
+ */
+document.querySelectorAll('[data-song-window]').forEach((win) => {
+    const close = win.querySelector('[data-song-close]');
+
+    close?.focus();
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && close) {
+            window.location.href = close.href;
+        }
+    });
+});
+
+/**
+ * Back on the map after closing a song window: focus the song that was open.
+ */
+if (window.location.hash.startsWith('#song-')) {
+    document.getElementById(window.location.hash.slice(1))?.focus();
+}
+
+/**
+ * Click-to-load YouTube player: nothing from YouTube loads until play is pressed.
+ */
+document.querySelectorAll('[data-youtube]').forEach((player) => {
+    player.querySelector('[data-youtube-play]')?.addEventListener('click', () => {
+        const frame = document.createElement('iframe');
+
+        frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(player.dataset.youtube)}?autoplay=1`;
+        frame.title = 'YouTube player';
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+        frame.allowFullscreen = true;
+        player.replaceChildren(frame);
+        frame.focus();
     });
 });

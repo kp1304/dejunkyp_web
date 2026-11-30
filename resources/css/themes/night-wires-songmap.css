@@ -1,0 +1,653 @@
+/*
+ * Night Wires theme: the "songmap" vault layout for Music. One big circle,
+ * lyric/vibe up and down, voice/instrument left and right. A dot's size is
+ * its energy, its colour its mood and its shape its feel. The open song
+ * shows in a song.window: 3/4 of the screen on desktop, full screen below.
+ */
+
+[data-theme='night-wires'] {
+    .nm-app {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Wraps everything behind the song.window (so it can be inert) without changing the grid. */
+    .nm-backstage {
+        display: contents;
+    }
+
+    .nm-main {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 12px 16px;
+        overflow: hidden;
+    }
+
+    /* Filter chips, one group per word */
+    .nm-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .nm-filter {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+        padding: 3px 6px 3px 10px;
+        border: 1.5px solid var(--nv-edge);
+        border-radius: 10px;
+        background: var(--nv-side);
+    }
+
+    .nm-filter > span {
+        margin-right: 4px;
+        color: var(--nv-faint);
+        font: 16px var(--font-screen);
+    }
+
+    .nm-chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 0 10px;
+        border: 1.5px solid transparent;
+        border-radius: 999px;
+        background: var(--nv-pane);
+        color: var(--nv-soft) !important;
+        font: 17px var(--font-screen);
+        text-decoration: none;
+    }
+
+    .nm-chip:hover {
+        color: var(--color-dj-text) !important;
+    }
+
+    .nm-chip.is-on {
+        border-color: #000;
+        background: var(--color-dj-orange);
+        color: var(--color-dj-ink) !important;
+    }
+
+    /* The circle */
+    .nm-stage {
+        display: grid;
+        flex: 1;
+        place-items: center;
+        min-height: 0;
+        padding: 30px 90px;
+    }
+
+    .nm-map {
+        position: relative;
+        width: min(100%, calc(100dvh - 240px));
+        min-width: 280px;
+        aspect-ratio: 1;
+    }
+
+    .nm-map__lines {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+
+    .nm-map__lines circle {
+        fill: #0d1a3d;
+        stroke: var(--nv-edge);
+        stroke-width: 0.5;
+    }
+
+    .nm-map__lines line {
+        stroke: #2a3d70;
+        stroke-width: 0.35;
+    }
+
+    .nm-axis,
+    .nm-zone {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        white-space: nowrap;
+    }
+
+    .nm-axis {
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .nm-axis--top {
+        top: 3%;
+        left: 50%;
+    }
+
+    .nm-axis--bottom {
+        top: 97%;
+        left: 50%;
+        color: var(--color-dj-lilac);
+    }
+
+    .nm-axis--left {
+        top: 50%;
+        left: 8%;
+        transform: translate(calc(-100% - 10px), -50%);
+        color: #9fe6ff;
+    }
+
+    .nm-axis--right {
+        top: 50%;
+        left: 92%;
+        transform: translate(10px, -50%);
+        color: var(--color-dj-green);
+    }
+
+    /* Zone names sit in the square's corners, outside the circle, clear of the dots. */
+    .nm-zone {
+        color: #4a5f94;
+        font: 17px var(--font-screen);
+    }
+
+    .nm-zone--tl {
+        top: 6%;
+        left: 8%;
+    }
+
+    .nm-zone--tr {
+        top: 6%;
+        left: 92%;
+    }
+
+    .nm-zone--bl {
+        top: 94%;
+        left: 8%;
+    }
+
+    .nm-zone--br {
+        top: 94%;
+        left: 92%;
+    }
+
+    /* A song dot: size = energy, colour = mood, shape = feel */
+    .nm-song {
+        --size: 18px;
+
+        position: absolute;
+        width: var(--size);
+        height: var(--size);
+        border: 2px solid #000;
+        border-radius: 50%;
+        background: var(--color-dj-lilac);
+        transform: translate(-50%, -50%) rotate(var(--turn, 0deg));
+        transition: transform 0.15s, opacity 0.15s;
+    }
+
+    /* A bigger invisible hit area, so small calm dots are still easy to tap. */
+    .nm-song::before {
+        content: '';
+        position: absolute;
+        inset: -7px;
+        border-radius: 50%;
+    }
+
+    .nm-song:hover,
+    .nm-song:focus-visible {
+        z-index: 3;
+        transform: translate(-50%, -50%) rotate(var(--turn, 0deg)) scale(1.4);
+    }
+
+    .nm-song--calm {
+        --size: 12px;
+    }
+
+    .nm-song--intense {
+        --size: 26px;
+    }
+
+    .nm-song--bright {
+        background: var(--color-dj-orange);
+    }
+
+    .nm-song--dark {
+        background: var(--color-dj-blue);
+    }
+
+    .nm-song--complex {
+        --turn: 45deg;
+
+        border-radius: 3px;
+    }
+
+    .nm-song.is-current {
+        z-index: 4;
+        box-shadow: 0 0 0 4px var(--color-dj-text);
+    }
+
+    .nm-song.is-dim {
+        opacity: 0.12;
+    }
+
+    .nm-song--icon::before {
+        content: none;
+    }
+
+    .nm-song--icon {
+        position: static;
+        flex: none;
+        transform: rotate(var(--turn, 0deg));
+        box-shadow: none !important;
+        opacity: 1 !important;
+    }
+
+    .nm-empty {
+        margin: 0;
+        color: var(--nv-soft);
+    }
+
+    /* Legend, bottom right (the site.graph window owns bottom left) */
+    .nm-legend {
+        position: absolute;
+        right: 16px;
+        bottom: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0;
+        padding: 10px 12px;
+        border: 2px solid #000;
+        border-radius: 10px;
+        background: var(--nv-side);
+        box-shadow: 3px 3px 0 #000;
+        color: var(--nv-soft);
+        font: 16px var(--font-screen);
+    }
+
+    .nm-legend div {
+        display: flex;
+        gap: 8px;
+    }
+
+    .nm-legend dt {
+        width: 48px;
+        color: var(--nv-faint);
+    }
+
+    .nm-legend dd {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+    }
+
+    .nm-key {
+        width: 16px;
+        height: 16px;
+        border: 1.5px solid #000;
+        border-radius: 50%;
+        background: var(--nv-faint);
+    }
+
+    .nm-key--calm {
+        width: 10px;
+        height: 10px;
+    }
+
+    .nm-key--intense {
+        width: 22px;
+        height: 22px;
+    }
+
+    .nm-key--bright {
+        background: var(--color-dj-orange);
+    }
+
+    .nm-key--mixed {
+        background: var(--color-dj-lilac);
+    }
+
+    .nm-key--dark {
+        background: var(--color-dj-blue);
+    }
+
+    .nm-key--complex {
+        width: 13px;
+        height: 13px;
+        margin: 0 2px;
+        border-radius: 2px;
+        transform: rotate(45deg);
+    }
+
+    /* song.window */
+    .nm-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgb(3 7 20 / 0.7);
+    }
+
+    .nm-window {
+        position: fixed;
+        top: 12.5vh;
+        left: 12.5vw;
+        z-index: 41;
+        display: flex;
+        flex-direction: column;
+        width: 75vw;
+        height: 75vh;
+        overflow: hidden;
+        border: 2px solid #000;
+        border-radius: 12px;
+        background: var(--nv-side);
+        box-shadow: 8px 8px 0 #000, 0 0 0 1px var(--nv-edge);
+    }
+
+    .nm-window__bar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 5px 5px 12px;
+        border-bottom: 2px solid #000;
+        background: var(--color-dj-purple);
+    }
+
+    .nm-window__name {
+        flex: 1;
+        margin: 0;
+        font: 20px var(--font-screen);
+    }
+
+    .nm-window__close {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 34px;
+        border: 2px solid #000;
+        border-radius: 7px;
+        background: var(--color-dj-orange);
+        color: var(--color-dj-ink) !important;
+    }
+
+    .nm-window__close svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+    }
+
+    .nm-window__body {
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 28px;
+        min-height: 0;
+        padding: 24px 28px;
+        overflow: auto;
+    }
+
+    .nm-window__info,
+    .nm-window__side {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+    }
+
+    .nm-window__head {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .nm-window__head .nm-song {
+        margin-top: 12px;
+    }
+
+    .nm-window__title,
+    .nm-window__latin,
+    .nm-window__artist,
+    .nm-close a span {
+        overflow-wrap: anywhere;
+    }
+
+    .nm-window__title {
+        margin: 0;
+        font-size: clamp(30px, 3.4vw, 44px);
+        font-weight: 800;
+        line-height: 1.05;
+    }
+
+    .nm-window__latin {
+        margin: 4px 0 0;
+        font-size: 19px;
+    }
+
+    .nm-window__artist {
+        margin: 8px 0 0;
+        color: var(--nv-soft);
+    }
+
+    .nm-window__artist > span:first-child {
+        color: var(--nv-faint);
+        font: 18px var(--font-screen);
+    }
+
+    .nm-window__artist small {
+        color: var(--nv-faint);
+        font-size: inherit;
+    }
+
+    .nm-traits {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+    }
+
+    .nm-traits div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+    }
+
+    .nm-traits dt {
+        width: 100px;
+        color: var(--nv-faint);
+        font: 18px var(--font-screen);
+    }
+
+    .nm-traits dd {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+    }
+
+    .nm-trait {
+        padding: 0 10px;
+        border: 1.5px solid var(--nv-edge);
+        border-radius: 999px;
+        color: var(--nv-faint);
+        font: 18px var(--font-screen);
+    }
+
+    .nm-trait.is-on {
+        border-color: #000;
+        background: var(--color-dj-orange);
+        color: var(--color-dj-ink);
+    }
+
+    .nm-window__notes:empty {
+        display: none;
+    }
+
+    .nm-player {
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 8px;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border: 2px solid #000;
+        border-radius: 10px;
+        background: #071027;
+        box-shadow: 4px 4px 0 #000;
+        color: var(--nv-soft);
+        font: 17px var(--font-screen);
+    }
+
+    .nm-player iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+    .nm-player__play {
+        display: grid;
+        place-items: center;
+        width: 72px;
+        height: 52px;
+        border: 2px solid #000;
+        border-radius: 12px;
+        background: var(--color-dj-orange);
+        cursor: pointer;
+    }
+
+    .nm-player__play svg {
+        width: 24px;
+        height: 24px;
+        fill: var(--color-dj-ink);
+    }
+
+    .nm-window__link {
+        align-self: flex-start;
+    }
+
+    .nm-window__label {
+        margin: 4px 0 0;
+        color: var(--nv-faint);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .nm-close {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .nm-close a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        padding: 4px 12px;
+        border: 1.5px solid var(--nv-edge);
+        border-radius: 8px;
+        background: var(--nv-pane);
+        text-decoration: none;
+    }
+
+    .nm-close a:hover {
+        border-color: var(--color-dj-blue);
+    }
+
+    .nm-close a span {
+        flex: 1;
+    }
+
+    .nm-close small {
+        color: var(--nv-faint);
+        font: 16px var(--font-screen);
+    }
+
+    .nm-close .nm-song {
+        --size: 12px;
+    }
+
+    /* Tablet and phone: the song.window takes the whole screen */
+    @media (max-width: 1024px) {
+        .nm-window {
+            inset: 0;
+            width: auto;
+            height: auto;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .nm-window__body {
+            grid-template-columns: minmax(0, 1fr);
+            align-content: start;
+        }
+
+        .nm-window__close {
+            width: 48px;
+            height: 44px;
+        }
+
+        .nm-legend {
+            position: static;
+            align-self: center;
+            margin-top: 8px;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .nm-main {
+            overflow: visible;
+        }
+
+        .nm-stage {
+            padding: 34px 14px;
+        }
+
+        .nm-map {
+            width: min(100%, 520px);
+            min-width: 0;
+        }
+
+        .nm-axis {
+            font-size: 16px;
+        }
+
+        /* No room outside the circle: tuck the side labels just inside it. */
+        .nm-axis--left {
+            left: 10%;
+            transform: translate(0, -130%);
+        }
+
+        .nm-axis--right {
+            left: 90%;
+            transform: translate(-100%, -130%);
+        }
+
+        .nm-zone {
+            display: none;
+        }
+
+        .nm-song {
+            --size: 14px;
+        }
+
+        .nm-song--calm {
+            --size: 10px;
+        }
+
+        .nm-song--intense {
+            --size: 20px;
+        }
+
+        .nm-window__body {
+            padding: 18px;
+        }
+    }
+}

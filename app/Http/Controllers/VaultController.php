@@ -4,16 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Content\SiteContent;
 use App\Content\SiteGraph;
+use App\Content\SongMap;
 use App\Content\Vault;
 use App\Themes\ThemeManager;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class VaultController extends Controller
 {
     /**
      * Show one note of a site area's vault in the active theme.
      */
-    public function __invoke(Vault $vault, SiteGraph $graph, SiteContent $content, ThemeManager $themes, string $area, ?string $note = null): View
+    public function __invoke(Request $request, Vault $vault, SiteGraph $graph, SiteContent $content, ThemeManager $themes, SongMap $songMap, string $area, ?string $note = null): View
     {
         $current = $vault->note($area, $note ?? $area);
 
@@ -22,6 +24,10 @@ class VaultController extends Controller
         $settings = $themes->settings();
         $design = $settings['areas'][$area] ?? [];
         $layout = $design['layout'] ?? 'notes';
+
+        $filters = $layout === 'songmap' ? $songMap->filters($request->query()) : [];
+        $songs = $layout === 'songmap' ? $songMap->songs($area, $filters) : collect();
+        $song = $songs->get($current->slug);
 
         return view($themes->view($layout === 'notes' ? 'vault' : "vault-{$layout}"), [
             'area' => $area,
@@ -39,6 +45,10 @@ class VaultController extends Controller
             'graphLayout' => collect($settings['nodes'])->map(fn (array $node) => [$node['x'], $node['y']]),
             'vault' => $vault,
             'columns' => $design['columns'] ?? [],
+            'songs' => $songs,
+            'song' => $song,
+            'closeSongs' => $song ? $songMap->closeTo($song, $songs) : collect(),
+            'filters' => $filters,
         ]);
     }
 }
