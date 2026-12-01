@@ -1,5 +1,5 @@
 import { initAreaNavigation } from './area-navigation';
-import { forgetPinnedWindow, initAreaWindow } from './area-window';
+import { forgetPinnedWindow, initAreaWindow, pinnedWindows } from './area-window';
 import { initCanvas } from './canvas';
 import nightWires from './themes/night-wires';
 
@@ -13,15 +13,16 @@ const drawingThemes = {
 const theme = drawingThemes[document.documentElement.dataset.theme] ?? drawingThemes['night-wires'];
 
 /**
- * Everything that lives in an area's window. It runs on page load and again
- * whenever another window is swapped onto the canvas; `signal` aborts when
- * that window goes, removing the listeners it put on the document.
+ * Everything that lives in one area's window. It runs for each window, on
+ * page load or when it is opened; `signal` aborts when that window goes,
+ * removing the listeners it put on the document. Several windows can be open:
+ * keys like Escape only act on the one in use (on top).
  */
 const initWindow = (root, signal, canvas) => {
+    const inUse = () => root.classList.contains('is-active-window');
+
     if (canvas) {
-        root.querySelectorAll('[data-area-window]').forEach((win) => {
-            initAreaWindow(win, canvas, signal);
-        });
+        initAreaWindow(root, canvas, signal);
     }
 
     root.querySelectorAll('[data-graph]').forEach((container) => {
@@ -54,7 +55,7 @@ const initWindow = (root, signal, canvas) => {
 
         button.addEventListener('click', () => toggle(!win.classList.contains('is-max')));
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && win.classList.contains('is-max')) {
+            if (event.key === 'Escape' && inUse() && win.classList.contains('is-max')) {
                 // Escape shrinks the graph only; it must not also close a song window.
                 event.stopImmediatePropagation();
                 toggle(false);
@@ -71,7 +72,7 @@ const initWindow = (root, signal, canvas) => {
 
         close?.focus();
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && close) {
+            if (event.key === 'Escape' && inUse() && close) {
                 close.click();
             }
         }, { signal });
@@ -81,7 +82,7 @@ const initWindow = (root, signal, canvas) => {
      * Back on the map after closing a song window: focus the song that was open.
      */
     if (window.location.hash.startsWith('#song-')) {
-        document.getElementById(window.location.hash.slice(1))?.focus();
+        root.querySelector(`[id="${CSS.escape(window.location.hash.slice(1))}"]`)?.focus();
     }
 
     /**
@@ -200,31 +201,34 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
-let windowScope = new AbortController();
 let canvas = null;
+const scopes = new Map();
+
+const startWindow = (win) => {
+    const scope = new AbortController();
+
+    scopes.set(win, scope);
+    initWindow(win, scope.signal, canvas);
+};
+
+const stopWindow = (win) => {
+    scopes.get(win)?.abort();
+    scopes.delete(win);
+};
 
 /**
- * The canvas stays for the whole visit. Opening an area fetches its page and
- * swaps only the window onto the canvas, so the canvas never reloads.
+ * The canvas stays for the whole visit; area windows open on it, several at
+ * once, without the canvas ever reloading.
  */
 const viewport = document.querySelector('[data-canvas]');
 
 if (viewport) {
-    const navigation = initAreaNavigation(viewport, {
-        beforeSwap: () => windowScope.abort(),
-        afterSwap: () => {
-            if (!document.querySelector('[data-area-window]')) {
-                forgetPinnedWindow();
-            }
+    const navigation = initAreaNavigation(viewport, { startWindow, stopWindow, forgetWindow: forgetPinnedWindow });
 
-            windowScope = new AbortController();
-            initWindow(document, windowScope.signal, canvas);
-        },
-    });
-
-    canvas = initCanvas(viewport, theme, { open: navigation.open });
+    canvas = initCanvas(viewport, theme, { open: navigation.open, windows: pinnedWindows });
     navigation.attach(canvas);
     navigation.listen();
 }
 
-initWindow(document, windowScope.signal, canvas);
+document.querySelectorAll('[data-area-window]').forEach(startWindow);
+canvas?.redraw();

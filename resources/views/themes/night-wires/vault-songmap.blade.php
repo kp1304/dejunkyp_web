@@ -31,7 +31,7 @@
     <div data-area-window="{{ $area }}" class="nv-app nm-app" style="view-transition-name: area-{{ $area }}">
         {{-- While a song window is open, everything behind it is inert. --}}
         <div class="nm-backstage" @if ($song) inert @endif>
-        <x-themes.night-wires.vault-top :area="$area" :areas="$areas" :servers="$servers" />
+        <x-themes.night-wires.vault-top :area="$area" />
 
         <main class="nm-main">
             <h1 class="sr-only">{{ $index?->title ?? 'Music' }}</h1>

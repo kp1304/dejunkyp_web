@@ -1,110 +1,168 @@
 /**
- * Opens areas without leaving the canvas. A link to the home page or to an
- * area is fetched in the background; everything on the page except the
- * canvas is swapped for the new page's, so the canvas keeps its place and
- * never reloads. The address bar, Back and Forward work as usual, and
- * anything that goes wrong falls back to a normal page load.
+ * Area windows on the canvas, several at once. A link to an area is fetched in
+ * the background and only its window is taken: a new area's window joins the
+ * ones already open, a link inside a window replaces just that window. The
+ * canvas never reloads. The window used last is on top and owns the address
+ * bar; Back and Forward work, and anything that goes wrong falls back to a
+ * normal page load.
  */
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const pageKey = (url) => url.pathname + url.search;
+const pathOf = (url) => url.pathname + url.search;
 
-export function initAreaNavigation(canvas, { beforeSwap, afterSwap }) {
-    let canvasApi = null;
+export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWindow }) {
     const areas = new Set([...canvas.querySelectorAll('[data-node]')].map((node) => node.dataset.node));
-    let shown = pageKey(window.location);
+    const homeTitle = document.querySelector('[data-area-window]') ? 'dejunkyp' : document.title;
+    let canvasApi = null;
     let pending = null;
+    let layer = 10;
+
+    /** Open areas, the one used last at the end. */
+    let stack = [];
+
+    const areaOf = (url) => (url.pathname === '/' ? null : url.pathname.split('/')[1]);
 
     // Switching theme restyles the whole page, so that one stays a normal page load.
-    const isAreaUrl = (url) => url.origin === window.location.origin
+    const isSiteUrl = (url) => url.origin === window.location.origin
         && !url.searchParams.has('theme')
-        && (url.pathname === '/' || areas.has(url.pathname.split('/')[1]));
+        && (url.pathname === '/' || areas.has(areaOf(url)));
 
-    // The open area's note hides (its window is open, so it can't be opened twice)
-    // and hands its transition name to the window, so the note grows into it.
-    const nameNotes = () => {
-        const open = document.querySelector('[data-area-window]')?.dataset.areaWindow;
+    const windowFor = (area) => document.querySelector(`[data-area-window="${CSS.escape(area)}"]`);
+    const top = () => (stack.length > 0 ? windowFor(stack[stack.length - 1]) : null);
 
-        canvas.querySelectorAll('[data-node]').forEach((node) => {
-            node.classList.remove('is-lifting');
-            node.classList.toggle('is-open', node.dataset.node === open);
-
-            const paper = node.querySelector('[data-transition-name]');
-
-            if (paper) {
-                paper.style.viewTransitionName = node.dataset.node === open ? 'none' : paper.dataset.transitionName;
-            }
-        });
+    const animate = (change) => {
+        if (document.startViewTransition && !reduceMotion.matches) {
+            // A skipped animation (say, in a background tab) still runs the change.
+            document.startViewTransition(change).ready.catch(() => {});
+        } else {
+            change();
+        }
     };
 
-    const swapIn = (page) => {
-        const theirCanvas = page.querySelector('[data-canvas]');
+    /**
+     * Notes of open areas hide (so they can't open twice) and hand their
+     * transition name to their window; the page dresses for open windows.
+     */
+    const refresh = () => {
+        const open = new Set(stack);
 
-        beforeSwap();
+        canvas.querySelectorAll('[data-node]').forEach((node) => {
+            const isOpen = open.has(node.dataset.node);
+            const paper = node.querySelector('[data-transition-name]');
 
-        [...document.body.children].forEach((element) => {
-            if (element !== canvas) {
-                element.remove();
+            node.classList.remove('is-lifting');
+            node.classList.toggle('is-open', isOpen);
+
+            if (paper) {
+                paper.style.viewTransitionName = isOpen ? 'none' : paper.dataset.transitionName;
             }
         });
 
-        // Same order as the new page, without ever moving the canvas itself.
-        let beforeCanvas = true;
+        canvasApi?.redraw();
 
-        [...page.body.childNodes].forEach((child) => {
-            if (child === theirCanvas) {
-                beforeCanvas = false;
-            } else if (beforeCanvas) {
-                canvas.before(document.adoptNode(child));
-            } else {
-                document.body.append(document.adoptNode(child));
+        const any = open.size > 0;
+
+        document.body.classList.toggle('nv-page', any);
+        document.body.classList.toggle('nw-canvas-page', !any);
+        canvas.classList.toggle('nw-viewport--behind', any);
+        document.querySelectorAll('.nw-header, .nw-dock').forEach((element) => element.classList.toggle('nw-chrome--behind', any));
+        document.title = top()?.dataset.title ?? homeTitle;
+    };
+
+    /**
+     * Bring a window to the top. Using it (a click, a tab into it) also puts
+     * its page in the address bar, so relative links and Back follow it.
+     */
+    const raise = (area, { updateUrl = false } = {}) => {
+        const win = windowFor(area);
+
+        // Gone or closing meanwhile (say, two windows closed in a row).
+        if (!win || !stack.includes(area)) {
+            return;
+        }
+
+        if (!win.classList.contains('is-active-window')) {
+            stack = [...stack.filter((item) => item !== area), area];
+            win.style.zIndex = String(++layer);
+            document.querySelectorAll('[data-area-window]').forEach((other) => other.classList.toggle('is-active-window', other === win));
+            document.title = win.dataset.title;
+        }
+
+        if (updateUrl && pathOf(new URL(win.dataset.url, window.location.origin)) !== pathOf(window.location)) {
+            history.replaceState(null, '', win.dataset.url);
+        }
+    };
+
+    const fetchWindow = async (url) => {
+        pending?.abort();
+        pending = new AbortController();
+
+        const response = await fetch(url, { signal: pending.signal, headers: { Accept: 'text/html' } });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const win = page.querySelector('[data-area-window]');
+
+        if (!win || !page.querySelector('[data-canvas]')) {
+            throw new Error('No area window on that page');
+        }
+
+        win.dataset.url = pathOf(url) + url.hash;
+        win.dataset.title = page.title;
+
+        return win;
+    };
+
+    const close = (areasToClose, { push = true } = {}) => {
+        const closing = areasToClose.map(windowFor).filter(Boolean);
+
+        if (closing.length === 0) {
+            return;
+        }
+
+        closing.forEach((win) => {
+            stopWindow(win);
+            forgetWindow(win.dataset.areaWindow);
+        });
+        stack = stack.filter((area) => !areasToClose.includes(area));
+
+        const next = top();
+        const nextUrl = next ? next.dataset.url : '/';
+
+        // Only a new address makes a new history entry, so Back after closing reopens it.
+        if (push && pathOf(new URL(nextUrl, window.location.origin)) !== pathOf(window.location)) {
+            history.pushState(null, '', nextUrl);
+        }
+
+        animate(() => {
+            closing.forEach((win) => win.remove());
+            refresh();
+
+            if (next) {
+                next.classList.remove('is-active-window');
+                raise(next.dataset.areaWindow);
             }
         });
-
-        canvas.className = theirCanvas.className;
-
-        if (theirCanvas.hasAttribute('role')) {
-            canvas.setAttribute('role', theirCanvas.getAttribute('role'));
-        } else {
-            canvas.removeAttribute('role');
-        }
-
-        document.body.className = page.body.className;
-        document.title = page.title;
-        nameNotes();
-        window.scrollTo(0, 0);
-        afterSwap();
-        canvasApi?.hideOpenWires();
-
-        const win = document.querySelector('[data-area-window]');
-
-        if (win && !win.contains(document.activeElement)) {
-            win.setAttribute('tabindex', '-1');
-            win.focus({ preventScroll: true });
-        }
     };
 
     const open = async (href, { push = true } = {}) => {
         const url = new URL(href, window.location.href);
+        const area = areaOf(url);
 
-        pending?.abort();
-        pending = new AbortController();
+        if (area === null) {
+            close([...stack], { push });
 
-        let page;
+            return;
+        }
+
+        let fresh;
 
         try {
-            const response = await fetch(url, { signal: pending.signal, headers: { Accept: 'text/html' } });
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            page = new DOMParser().parseFromString(await response.text(), 'text/html');
-
-            if (!page.querySelector('[data-canvas]')) {
-                throw new Error('No canvas on that page');
-            }
+            fresh = await fetchWindow(url);
         } catch (error) {
             if (error.name !== 'AbortError') {
                 window.location.assign(url);
@@ -117,14 +175,29 @@ export function initAreaNavigation(canvas, { beforeSwap, afterSwap }) {
             history.pushState(null, '', url);
         }
 
-        shown = pageKey(url);
+        animate(() => {
+            const old = windowFor(area);
+            const win = document.adoptNode(fresh);
 
-        if (document.startViewTransition && !reduceMotion.matches) {
-            // A skipped animation (say, in a background tab) still swaps; nothing to report.
-            document.startViewTransition(() => swapIn(page)).ready.catch(() => {});
-        } else {
-            swapIn(page);
-        }
+            if (old) {
+                stopWindow(old);
+                old.replaceWith(win);
+            } else {
+                document.body.append(win);
+            }
+
+            stack = [...stack.filter((item) => item !== area), area];
+            refresh();
+            startWindow(win);
+            canvasApi?.redraw();
+            raise(area);
+            window.scrollTo(0, 0);
+
+            if (!win.contains(document.activeElement)) {
+                win.setAttribute('tabindex', '-1');
+                win.focus({ preventScroll: true });
+            }
+        });
     };
 
     const listen = () => {
@@ -139,10 +212,24 @@ export function initAreaNavigation(canvas, { beforeSwap, afterSwap }) {
                 return;
             }
 
-            const url = new URL(link.href);
+            const win = link.closest('[data-area-window]');
 
-            // Jumps within the same page (#skill-tree, a heading) stay ordinary links.
-            if (!isAreaUrl(url) || pageKey(url) === pageKey(window.location)) {
+            if (win && link.hasAttribute('data-window-close')) {
+                event.preventDefault();
+                close([win.dataset.areaWindow]);
+
+                return;
+            }
+
+            // Jumps within a page (#skill-tree, a heading) stay ordinary links.
+            if (link.getAttribute('href').startsWith('#')) {
+                return;
+            }
+
+            const url = new URL(link.href);
+            const here = win ? new URL(win.dataset.url, window.location.origin) : window.location;
+
+            if (!isSiteUrl(url) || pathOf(url) === pathOf(here)) {
                 return;
             }
 
@@ -150,19 +237,56 @@ export function initAreaNavigation(canvas, { beforeSwap, afterSwap }) {
             open(url.href);
         });
 
-        window.addEventListener('popstate', () => {
-            if (pageKey(window.location) !== shown) {
-                open(window.location.href, { push: false });
+        // Using a window brings it to the top and puts its page in the address bar.
+        const use = (event) => {
+            const win = event.target.closest?.('[data-area-window]');
+
+            if (win) {
+                raise(win.dataset.areaWindow, { updateUrl: true });
             }
+        };
+
+        document.addEventListener('pointerdown', use, true);
+        document.addEventListener('focusin', use);
+
+        window.addEventListener('popstate', () => {
+            const area = areaOf(window.location);
+
+            if (area === null) {
+                close([...stack], { push: false });
+
+                return;
+            }
+
+            const win = windowFor(area);
+
+            if (win && pathOf(new URL(win.dataset.url, window.location.origin)) === pathOf(window.location)) {
+                raise(area);
+
+                return;
+            }
+
+            open(window.location.href, { push: false });
         });
     };
-
-    nameNotes();
 
     // The canvas is started after navigation (it needs `open`), then handed back here.
     const attach = (api) => {
         canvasApi = api;
     };
+
+    // A window that came with the page (an area link opened directly).
+    document.querySelectorAll('[data-area-window]').forEach((win) => {
+        win.dataset.url = pathOf(window.location) + window.location.hash;
+        win.dataset.title = document.title;
+        stack.push(win.dataset.areaWindow);
+    });
+
+    if (stack.length > 0) {
+        raise(stack[stack.length - 1]);
+    }
+
+    refresh();
 
     return { open, listen, attach };
 }

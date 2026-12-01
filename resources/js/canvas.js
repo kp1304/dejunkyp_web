@@ -12,7 +12,7 @@ const NARROW_WIDTH = 640;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-export function initCanvas(viewport, theme, { open = (href) => location.assign(href) } = {}) {
+export function initCanvas(viewport, theme, { open = (href) => location.assign(href), windows = () => ({}) } = {}) {
     const world = viewport.querySelector('[data-world]');
     const wires = viewport.querySelector('[data-wires]');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -255,18 +255,8 @@ export function initCanvas(viewport, theme, { open = (href) => location.assign(h
         node.addEventListener('pointerleave', () => wireFor()?.classList.remove('is-hot'));
     });
 
-    // A note whose window is open is hidden, and so is its wire.
-    const hideOpenWires = () => {
-        wires.querySelectorAll('[data-wire-for]').forEach((wire) => {
-            const node = world.querySelector(`[data-node="${CSS.escape(wire.dataset.wireFor)}"]`);
-            wire.classList.toggle('is-open', node?.classList.contains('is-open') ?? false);
-        });
-    };
-
-    const draw = () => {
-        theme.drawWires(wires, world);
-        hideOpenWires();
-    };
+    // Wires of open windows stretch on into their window.
+    const draw = () => theme.drawWires(wires, world, windows());
 
     const start = () => {
         draw();
@@ -301,7 +291,7 @@ export function initCanvas(viewport, theme, { open = (href) => location.assign(h
      * move it, and find where a note sits in canvas coordinates.
      */
     return {
-        hideOpenWires,
+        redraw: draw,
         view: () => view,
         setView: (next) => {
             hasInteracted = true;

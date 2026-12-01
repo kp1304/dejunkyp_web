@@ -10,7 +10,7 @@
     <x-themes.night-wires.canvas-chrome :nodes="$canvasNodes" :settings="$settings" :current="$area" />
 
     <div data-area-window="{{ $area }}" class="nv-app nd-app" style="view-transition-name: area-{{ $area }}">
-        <x-themes.night-wires.vault-top :area="$area" :areas="$areas" :servers="$servers" />
+        <x-themes.night-wires.vault-top :area="$area" />
 
         <nav class="nv-side nd-schema" aria-label="Tables in {{ $areas[$area]['title'] }}">
             <p class="nd-conn"><i aria-hidden="true"></i>dejunkyp_db</p>

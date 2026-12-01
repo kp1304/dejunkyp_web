@@ -36,7 +36,7 @@
     <div data-area-window="{{ $area }}" class="nv-app nb-app" style="view-transition-name: area-{{ $area }}">
         {{-- While a post.detail window is open, everything behind it is inert. --}}
         <div class="nb-backstage" @if ($post) inert @endif>
-        <x-themes.night-wires.vault-top :area="$area" :areas="$areas" :servers="$servers" />
+        <x-themes.night-wires.vault-top :area="$area" />
 
         <main class="nb-main">
             <h1 class="sr-only">{{ $index?->title ?? 'Blog' }}</h1>

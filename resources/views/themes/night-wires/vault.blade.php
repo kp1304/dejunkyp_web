@@ -3,7 +3,7 @@
     <x-themes.night-wires.canvas-chrome :nodes="$canvasNodes" :settings="$settings" :current="$area" />
 
     <div data-area-window="{{ $area }}" class="nv-app" style="view-transition-name: area-{{ $area }}">
-        <x-themes.night-wires.vault-top :area="$area" :areas="$areas" :servers="$servers" />
+        <x-themes.night-wires.vault-top :area="$area" />
 
         <nav class="nv-side" aria-label="Notes in {{ $areas[$area]['title'] }}">
             <p class="nv-vault">dejunkyp vault</p>

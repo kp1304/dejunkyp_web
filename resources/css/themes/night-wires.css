@@ -293,9 +293,8 @@
         transform: rotate(var(--tilt, 0deg)) translateY(-4px);
     }
 
-    /* Its window is open: the note and its wire step aside, so it can't open twice. */
-    .nw-note.is-open,
-    .nw-wire.is-open {
+    /* Its window is open: the note steps aside (its wire runs on into the window), so it can't open twice. */
+    .nw-note.is-open {
         visibility: hidden;
         pointer-events: none;
     }

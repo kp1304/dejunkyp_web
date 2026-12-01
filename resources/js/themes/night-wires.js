@@ -28,6 +28,19 @@ const tangle = (sx, sy, ex, ey, bend) => {
         + `S${mx - 120 * bend},${my - 80} ${mx - 30 * bend},${my + 50} S${ex + 90},${ey + 70 * bend} ${ex},${ey}`;
 };
 
+/**
+ * Carry on a wire from where its note sits to the nearest edge of the note's
+ * open window, curving out the way the wire was heading.
+ */
+const stretch = (fromX, fromY, heading, box) => {
+    const x = Math.min(Math.max(fromX, box.x), box.x + box.w);
+    const y = Math.min(Math.max(fromY, box.y), box.y + box.h);
+    const length = Math.hypot(fromX - x, fromY - y) || 1;
+    const reach = Math.min(240, length / 2);
+
+    return ` C${fromX + heading * reach},${fromY} ${x + ((fromX - x) / length) * reach},${y + ((fromY - y) / length) * reach} ${x},${y}`;
+};
+
 const escapeText = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export default {
@@ -132,7 +145,11 @@ export default {
         container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the whole site">${lines}${dots}</svg>`;
     },
 
-    drawWires(svg, world) {
+    /**
+     * `windows` holds, per area, the box of its open window on the canvas:
+     * that wire stretches on past the note's spot into the window.
+     */
+    drawWires(svg, world, windows = {}) {
         const pc = boxOf(world.querySelector('[data-pc]'));
         const screenBottom = pc.y + pc.h * 0.78;
         const switchElement = world.querySelector('[data-switch]');
@@ -153,18 +170,19 @@ export default {
             const isLeft = node.x + node.w / 2 < pc.x + pc.w / 2;
             const endX = isLeft ? node.x + node.w : node.x;
             const endY = node.y + node.h / 2;
+            const into = windows[slug] ? stretch(endX, endY, isLeft ? -1 : 1, windows[slug]) : '';
 
             if (style === 'lan' && sw) {
                 const port = Number(element.dataset.port || lanCount + 1);
                 const startY = sw.y + 12 + (port - 1) * 10;
                 const turnX = sw.x + sw.w + 40 + lanCount * 22;
-                parts.push(wire(slug, 'lan', `M${sw.x + sw.w},${startY} H${turnX} V${endY} H${endX}`, 'blue'));
+                parts.push(wire(slug, 'lan', `M${sw.x + sw.w},${startY} H${turnX} V${endY} H${endX}${into}`, 'blue'));
                 lanCount++;
             } else if (style === 'tangle') {
                 const startX = isLeft ? pc.x : pc.x + pc.w;
                 const startY = pc.y + 50 + tangleCount * 120;
                 const bend = tangleCount % 2 === 0 ? 1 : -1;
-                parts.push(wire(slug, 'tangle', tangle(startX, startY, endX, endY, bend), element.dataset.tape || 'lilac'));
+                parts.push(wire(slug, 'tangle', tangle(startX, startY, endX, endY, bend) + into, element.dataset.tape || 'lilac'));
                 tangleCount++;
             } else if (style === 'treasure') {
                 const mark = world.querySelector(`[data-treasure][data-focus="${CSS.escape(slug)}"]`);
@@ -178,7 +196,7 @@ export default {
                     + `S${end.x - 140},${end.y - 120} ${end.x - 60},${end.y - 10} S${end.x - 20},${end.y} ${end.x},${end.y}`,
                     'orange'));
             } else {
-                parts.push(wire(slug, 'lan', `M${isLeft ? pc.x : pc.x + pc.w},${screenBottom - 40} L${endX},${endY}`, 'blue'));
+                parts.push(wire(slug, 'lan', `M${isLeft ? pc.x : pc.x + pc.w},${screenBottom - 40} L${endX},${endY}${into}`, 'blue'));
             }
         });
 
