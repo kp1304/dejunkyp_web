@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Content\SiteContent;
 use App\Content\SiteGraph;
+use App\Content\SkillTree;
 use App\Content\SongMap;
 use App\Content\Vault;
 use App\Themes\ThemeManager;
@@ -15,7 +16,7 @@ class VaultController extends Controller
     /**
      * Show one note of a site area's vault in the active theme.
      */
-    public function __invoke(Request $request, Vault $vault, SiteGraph $graph, SiteContent $content, ThemeManager $themes, SongMap $songMap, string $area, ?string $note = null): View
+    public function __invoke(Request $request, Vault $vault, SiteGraph $graph, SiteContent $content, ThemeManager $themes, SongMap $songMap, SkillTree $skillTree, string $area, ?string $note = null): View
     {
         $current = $vault->note($area, $note ?? $area);
 
@@ -29,6 +30,9 @@ class VaultController extends Controller
         $songs = $layout === 'songmap' ? $songMap->songs($area, $filters) : collect();
         $song = $songs->get($current->slug);
 
+        $skillFilter = $request->query('skill');
+        $tree = $layout === 'skilltree' ? $skillTree->build($area, is_string($skillFilter) ? $skillFilter : null) : null;
+
         return view($themes->view($layout === 'notes' ? 'vault' : "vault-{$layout}"), [
             'area' => $area,
             'note' => $current,
@@ -41,7 +45,7 @@ class VaultController extends Controller
             ]),
             'servers' => $content->servers(),
             'graph' => $graph->build(),
-            'graphCurrent' => SiteGraph::nodeId($current),
+            'graphCurrent' => $graph->nodeId($current),
             'graphLayout' => collect($settings['nodes'])->map(fn (array $node) => [$node['x'], $node['y']]),
             'vault' => $vault,
             'columns' => $design['columns'] ?? [],
@@ -49,6 +53,9 @@ class VaultController extends Controller
             'song' => $song,
             'closeSongs' => $song ? $songMap->closeTo($song, $songs) : collect(),
             'filters' => $filters,
+            'tree' => $tree,
+            'post' => $tree['posts'][$current->slug] ?? null,
+            'skillTree' => $skillTree,
         ]);
     }
 }

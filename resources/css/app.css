@@ -3,6 +3,7 @@
 @import './themes/night-wires-vault.css';
 @import './themes/night-wires-database.css';
 @import './themes/night-wires-songmap.css';
+@import './themes/night-wires-skilltree.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

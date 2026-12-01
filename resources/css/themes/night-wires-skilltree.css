@@ -1,0 +1,1255 @@
+/*
+ * Night Wires theme: the "skilltree" vault layout for the Blog. Desktop is a
+ * character sheet: EXP bar on top, a small skill tree and skill filter on the
+ * left, the level history on the right, the full tree in a pop-up. From
+ * 1024px down the skill tree is the page: drag around it like the home canvas.
+ */
+
+[data-theme='night-wires'] {
+    .nb-app {
+        --nb-skill-0: #36bcf7;
+        --nb-skill-1: #2fdc6b;
+        --nb-skill-2: #ff7a1a;
+        --nb-skill-3: #b48cff;
+        --nb-skill-4: #9fe6ff;
+        --nb-skill-5: #ff8fb1;
+        --nb-dash: #3e5285;
+
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Wraps everything behind the post window (so it can be inert) without changing the grid. */
+    .nb-backstage {
+        display: contents;
+    }
+
+    .nb-main {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 16px;
+        min-height: 0;
+        padding: 16px 18px 18px;
+        overflow: hidden;
+    }
+
+    .nb-win {
+        border: 3px solid var(--color-dj-text);
+        border-radius: 10px;
+        background: var(--nv-side);
+        box-shadow: 0 0 0 2px #000, inset 0 0 0 2px var(--color-dj-purple), 5px 5px 0 2px #000;
+    }
+
+    .nb-label {
+        margin: 0;
+        color: var(--nv-faint);
+        font: 18px var(--font-screen);
+    }
+
+    .nb-ghost {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 0 12px;
+        border: 1.5px solid var(--nv-edge);
+        border-radius: 8px;
+        background: var(--nv-pane);
+        color: var(--color-dj-text) !important;
+        font: 18px var(--font-screen);
+        text-decoration: none;
+    }
+
+    .nb-ghost:hover {
+        border-color: var(--color-dj-blue);
+    }
+
+    .nb-bar {
+        display: block;
+        height: 8px;
+        overflow: hidden;
+        border: 1.5px solid #000;
+        border-radius: 4px;
+        background: #050a18;
+    }
+
+    .nb-bar i {
+        display: block;
+        height: 100%;
+        background: var(--c, var(--color-dj-blue));
+    }
+
+    .nb-bar--big {
+        flex: 1;
+        min-width: 140px;
+        max-width: 520px;
+        height: 18px;
+        border-width: 2px;
+    }
+
+    .nb-bar--big i {
+        background: var(--color-dj-blue);
+        box-shadow: inset 0 -5px 0 #1f8fc4;
+    }
+
+    .nb-exp {
+        color: var(--color-dj-green);
+        font: 20px var(--font-screen);
+        white-space: nowrap;
+    }
+
+    /* Character bar */
+    .nb-char {
+        display: flex;
+        grid-column: 1 / -1;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 22px;
+        padding: 12px 20px;
+    }
+
+    .nb-avatar {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        border: 2px solid #000;
+        border-radius: 10px;
+        background: var(--color-dj-purple);
+        box-shadow: 3px 3px 0 #000;
+        color: var(--color-dj-orange);
+        font: 800 26px var(--font-hand);
+    }
+
+    .nb-char__info {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .nb-char__name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 14px;
+        margin: 0;
+    }
+
+    .nb-char__name strong {
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .nb-char__name span {
+        color: var(--nv-soft);
+        font: 20px var(--font-screen);
+    }
+
+    .nb-char__exp {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+    }
+
+    .nb-lv {
+        padding: 0 10px;
+        border: 2px solid #000;
+        border-radius: 6px;
+        background: var(--color-dj-orange);
+        color: var(--color-dj-ink);
+        font: 24px var(--font-screen);
+        white-space: nowrap;
+    }
+
+    .nb-char__next {
+        color: var(--nv-soft);
+        font: 20px var(--font-screen);
+    }
+
+    .nb-stats {
+        display: flex;
+        gap: 22px;
+        margin: 0;
+        text-align: right;
+    }
+
+    .nb-stats dt {
+        color: var(--nv-faint);
+        font: 19px var(--font-screen);
+    }
+
+    .nb-stats dd {
+        margin: 0;
+        font: 28px var(--font-screen);
+    }
+
+    .nb-history-open {
+        display: none;
+    }
+
+    /* Skills: small tree + filter */
+    .nb-skills {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+        padding: 12px;
+        overflow: auto;
+    }
+
+    /* Room under the skill list for the site graph window in the bottom-left corner. */
+    .nb-skilllist {
+        padding-bottom: 224px;
+    }
+
+    .nb-skills__head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .nb-skills__head h2 {
+        flex: 1;
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .nb-mini {
+        position: relative;
+        display: block;
+        flex: none;
+        height: 230px;
+        overflow: hidden;
+        border: 1.5px solid var(--nv-edge);
+        border-radius: 8px;
+        background: radial-gradient(circle at 50% 50%, #13224a 0, var(--color-dj-night) 70%);
+        cursor: zoom-in;
+    }
+
+    .nb-mini:hover {
+        border-color: var(--color-dj-blue);
+    }
+
+    .nb-skilllist {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .nb-skillrow {
+        display: grid;
+        grid-template-columns: 12px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 3px 10px;
+        min-height: 40px;
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .nb-skillrow > i {
+        width: 11px;
+        height: 11px;
+        border: 1.5px solid #000;
+        border-radius: 2px;
+        background: var(--c);
+        transform: rotate(45deg);
+    }
+
+    .nb-skillrow small {
+        color: var(--nv-soft);
+        font: 18px var(--font-screen);
+    }
+
+    .nb-skillrow .nb-bar {
+        grid-column: 2 / 4;
+    }
+
+    .nb-skillrow:hover {
+        background: var(--nv-hover);
+    }
+
+    .nb-skillrow.is-on,
+    .nb-row.is-current {
+        background: #1d2c5c;
+        box-shadow: inset 0 0 0 2px var(--color-dj-orange);
+    }
+
+    /* Level history */
+    .nb-history {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .nb-history__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 12px;
+        padding: 12px 16px 8px;
+        border-bottom: 2px solid var(--nv-edge);
+    }
+
+    .nb-history__head h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .nb-sheet-close {
+        display: none;
+    }
+
+    .nb-timeline {
+        position: relative;
+        flex: 1;
+        padding: 8px 12px;
+        overflow: auto;
+    }
+
+    .nb-timeline::before {
+        position: absolute;
+        top: 8px;
+        bottom: 8px;
+        left: 33px;
+        width: 3px;
+        background: var(--nv-edge);
+        content: '';
+    }
+
+    .nb-up {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px 14px;
+        margin: 4px 0;
+        padding: 5px 14px 5px 46px;
+        border: 2px solid #000;
+        border-radius: 8px;
+        background: var(--color-dj-purple);
+        box-shadow: 3px 3px 0 #000;
+        font: 23px var(--font-screen);
+    }
+
+    .nb-up b {
+        font-weight: 400;
+    }
+
+    .nb-up .nb-label {
+        margin-left: auto;
+    }
+
+    .nb-up__word {
+        color: var(--color-dj-orange);
+    }
+
+    .nb-up--next {
+        border-style: dashed;
+        background: var(--nv-pane);
+        box-shadow: none;
+        color: var(--nv-soft);
+    }
+
+    .nb-up__icon {
+        position: absolute;
+        top: 50%;
+        left: 10px;
+        width: 22px;
+        height: 22px;
+        margin-top: -11px;
+        border: 2.5px dashed var(--nb-dash);
+        border-radius: 50%;
+    }
+
+    .nb-up__icon--star {
+        border: 0;
+        border-radius: 0;
+        background: var(--color-dj-orange);
+        clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    }
+
+    .nb-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 16px;
+        min-height: 44px;
+        padding: 3px 14px 3px 46px;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    .nb-row:hover {
+        background: var(--nv-hover);
+    }
+
+    .nb-row__dot {
+        position: absolute;
+        top: 50%;
+        left: 15px;
+        width: 14px;
+        height: 14px;
+        margin-top: -7px;
+        border: 2px solid #000;
+        border-radius: 50%;
+        background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
+    }
+
+    .nb-row__main {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .nb-row__main strong {
+        overflow: hidden;
+        font-size: 15px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .nb-row__main > span {
+        color: var(--nv-faint);
+        font: 17px var(--font-screen);
+        white-space: nowrap;
+    }
+
+    .nb-row__skill {
+        color: var(--a);
+    }
+
+    .nb-start,
+    .nb-empty {
+        margin: 6px 0 0 46px;
+        color: var(--nv-faint);
+        font: 19px var(--font-screen);
+    }
+
+    /* The skill tree: every piece is placed from the middle with --x/--y, scaled by --u. */
+    .nb-tree {
+        --u: 1px;
+
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    .nb-tree > * {
+        position: absolute;
+        top: calc(var(--y) * var(--u));
+        left: calc(var(--x) * var(--u));
+        transform: translate(-50%, -50%);
+    }
+
+    .nb-tree > .nb-core {
+        top: 0;
+        left: 0;
+    }
+
+    .nb-tree > .nb-link {
+        width: calc(var(--length) * var(--u));
+        height: 4px;
+        margin-top: -2px;
+        border-radius: 2px;
+        background: var(--c);
+        transform: rotate(var(--angle));
+        transform-origin: 0 50%;
+    }
+
+    .nb-tree > .nb-link.is-next {
+        background: repeating-linear-gradient(90deg, var(--nb-dash) 0 8px, transparent 8px 14px);
+    }
+
+    .nb-tree > .is-dim {
+        opacity: 0.2;
+    }
+
+    .nb-core {
+        display: grid;
+        place-items: center;
+        width: 86px;
+        height: 86px;
+        border: 3px solid #000;
+        border-radius: 50%;
+        background: var(--color-dj-purple);
+        box-shadow: 0 0 0 3px var(--color-dj-orange);
+        line-height: 1;
+        text-align: center;
+    }
+
+    .nb-core b {
+        display: block;
+        color: var(--color-dj-orange);
+        font: 800 24px var(--font-hand);
+    }
+
+    .nb-core small {
+        display: block;
+        font: 20px var(--font-screen);
+    }
+
+    .nb-lock {
+        width: 26px;
+        height: 26px;
+        border: 2px dashed var(--nb-dash);
+        border-radius: 50%;
+        background: var(--color-dj-night);
+    }
+
+    .nb-lock span {
+        display: none;
+    }
+
+    /* A skill is a diamond drawn behind its level, so its name can sit upright next to it. */
+    .nb-skill {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        color: var(--color-dj-ink) !important;
+        isolation: isolate;
+        text-decoration: none;
+    }
+
+    .nb-skill::before {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border: 2.5px solid #000;
+        border-radius: 8px;
+        background: var(--c);
+        content: '';
+        transform: rotate(45deg);
+    }
+
+    .nb-skill.is-on::before,
+    a.nb-skill:hover::before {
+        box-shadow: 0 0 0 4px var(--color-dj-text);
+    }
+
+    .nb-skill__lv {
+        font: 18px var(--font-screen);
+    }
+
+    .nb-skill__name {
+        position: absolute;
+        top: calc(100% + 12px);
+        left: 50%;
+        color: var(--color-dj-text);
+        font: 800 15px var(--font-hand);
+        text-shadow: 0 0 5px var(--color-dj-night), 0 0 5px var(--color-dj-night);
+        transform: translateX(-50%);
+        white-space: nowrap;
+    }
+
+    .nb-skill.is-label-above .nb-skill__name {
+        top: 50%;
+        left: calc(100% + 14px);
+        transform: translateY(-50%);
+    }
+
+    /* Posts as dots with their title underneath (desktop pop-up tree) */
+    .nb-node {
+        width: 28px;
+        height: 28px;
+        border: 2px solid #000;
+        border-radius: 50%;
+        background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
+        color: var(--color-dj-text) !important;
+        text-decoration: none;
+    }
+
+    a.nb-node:hover,
+    a.nb-node:focus-visible {
+        box-shadow: 0 0 0 3px var(--color-dj-text);
+    }
+
+    .nb-node > * {
+        display: none;
+    }
+
+    .nb-node > .nb-node__title {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 50%;
+        display: block;
+        width: 140px;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.2;
+        text-align: center;
+        text-shadow: 0 0 4px var(--color-dj-night), 0 0 4px var(--color-dj-night);
+        transform: translateX(-50%);
+    }
+
+    .nb-node.is-label-above > .nb-node__title {
+        top: auto;
+        bottom: calc(100% + 5px);
+    }
+
+    /* The small tree in the skills panel */
+    .nb-tree--mini {
+        --u: calc(100px / var(--extent));
+
+        top: 50%;
+        left: 50%;
+    }
+
+    .nb-tree--mini > .nb-link {
+        height: 2px;
+        margin-top: -1px;
+    }
+
+    .nb-tree--mini > .nb-core {
+        width: 34px;
+        height: 34px;
+        border-width: 2px;
+        box-shadow: 0 0 0 2px var(--color-dj-orange);
+    }
+
+    .nb-tree--mini > .nb-core b {
+        font-size: 13px;
+    }
+
+    .nb-tree--mini > .nb-core small {
+        display: none;
+    }
+
+    .nb-tree--mini > .nb-skill {
+        width: 15px;
+        height: 15px;
+    }
+
+    .nb-tree--mini > .nb-skill::before {
+        border-width: 1.5px;
+        border-radius: 3px;
+    }
+
+    .nb-tree--mini > .nb-node,
+    .nb-tree--mini > .nb-lock {
+        width: 10px;
+        height: 10px;
+        border-width: 1.5px;
+    }
+
+    /* The full skill tree: a pop-up on desktop */
+    .nb-treewin {
+        display: none;
+    }
+
+    .nb-treewin:target {
+        position: fixed;
+        inset: 3vh 4vw;
+        z-index: 41;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 2px solid #000;
+        border-radius: 12px;
+        background: var(--color-dj-night);
+        box-shadow: 0 0 0 100vmax rgb(3 7 20 / 0.7), 8px 8px 0 #000;
+    }
+
+    .nb-treewin__bar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 5px 5px 12px;
+        border-bottom: 2px solid #000;
+        background: var(--color-dj-purple);
+    }
+
+    .nb-treewin__bar h2 {
+        flex: 1;
+        margin: 0;
+        font: 20px var(--font-screen);
+    }
+
+    .nb-treewin__close,
+    .nb-sheet-close {
+        place-items: center;
+        width: 40px;
+        height: 34px;
+        border: 2px solid #000;
+        border-radius: 7px;
+        background: var(--color-dj-orange);
+        color: var(--color-dj-ink) !important;
+    }
+
+    .nb-treewin__close {
+        display: grid;
+    }
+
+    .nb-treewin__close svg,
+    .nb-sheet-close svg,
+    .nb-recenter svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+    }
+
+    .nb-view {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 50%, #13224a 0, var(--color-dj-night) 60%);
+    }
+
+    .nb-world {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+    }
+
+    .nb-treewin .nb-tree {
+        --u: calc(min(44vw, 40vh) / var(--extent));
+    }
+
+    .nb-view__hint,
+    .nb-recenter,
+    .nb-jump {
+        display: none !important;
+    }
+
+    /* post.detail */
+    .nb-window {
+        position: fixed;
+        inset: 3vh 3vw;
+        z-index: 41;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 2px solid #000;
+        border-radius: 12px;
+        background: var(--nv-side);
+        box-shadow: 8px 8px 0 #000, 0 0 0 1px var(--nv-edge);
+    }
+
+    .nb-window__body {
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        align-items: start;
+        gap: 30px;
+        min-height: 0;
+        padding: 26px 30px;
+        overflow: auto;
+    }
+
+    .nb-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+    .nb-tags > span:not(.nb-label) {
+        padding: 0 12px;
+        border: 1.5px solid #000;
+        border-radius: 999px;
+        background: var(--c);
+        color: var(--color-dj-ink);
+        font: 19px var(--font-screen);
+    }
+
+    .nb-window__title {
+        margin: 12px 0 4px;
+        font-size: clamp(28px, 4vw, 44px);
+        font-weight: 800;
+        line-height: 1.05;
+    }
+
+    .nb-window__meta {
+        font-size: 21px;
+    }
+
+    .nb-window__text {
+        max-width: 68ch;
+        margin-top: 16px;
+    }
+
+    .nb-reward {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 18px;
+        border: 2px solid #000;
+        border-radius: 12px;
+        background: var(--color-dj-night);
+        box-shadow: 4px 4px 0 #000;
+    }
+
+    .nb-reward__up {
+        position: relative;
+        margin: 0;
+        padding: 8px 12px 8px 44px;
+        border: 2px solid #000;
+        border-radius: 8px;
+        background: var(--color-dj-purple);
+        font: 22px var(--font-screen);
+    }
+
+    .nb-reward__exp {
+        margin: 0;
+        color: var(--color-dj-green);
+        font: 34px var(--font-screen);
+        line-height: 1;
+    }
+
+    .nb-reward__gain {
+        display: flex;
+        justify-content: space-between;
+        margin: 0;
+        font: 20px var(--font-screen);
+    }
+
+    .nb-reward__gain span:first-child {
+        color: var(--c);
+    }
+
+    .nb-reward__level {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        font: 24px var(--font-screen);
+    }
+
+    .nb-reward__level .nb-bar--big {
+        min-width: 0;
+    }
+
+    .nb-objectives {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .nb-objectives a {
+        display: flex;
+        gap: 10px;
+        font-size: 15px;
+        text-decoration: none;
+    }
+
+    .nb-objectives span {
+        color: var(--color-dj-green);
+        font: 20px var(--font-screen);
+    }
+
+    .nb-window__foot {
+        display: flex;
+        flex: none;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 30px;
+        border-top: 2px solid var(--nv-edge);
+    }
+
+    .nb-window__foot:empty {
+        display: none;
+    }
+
+    /* Tablet and phone: the skill tree is the page; drag to look around. */
+    @media (max-width: 1024px) {
+        .nb-app {
+            height: calc(100dvh - 2 * max(2vw, 10px));
+        }
+
+        .nb-main {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            padding: 0;
+        }
+
+        .nb-skills {
+            display: none;
+        }
+
+        .nb-app .nv-gwin {
+            display: none !important;
+        }
+
+        .nb-char {
+            flex-wrap: nowrap;
+            gap: 10px;
+            padding: 8px 12px;
+            border: 0;
+            border-bottom: 2px solid #000;
+            border-radius: 0;
+            background: var(--color-dj-purple);
+            box-shadow: none;
+        }
+
+        .nb-avatar {
+            width: 42px;
+            height: 42px;
+            box-shadow: none;
+            font-size: 17px;
+        }
+
+        .nb-char__name,
+        .nb-stats {
+            display: none;
+        }
+
+        .nb-char__exp {
+            flex-wrap: nowrap;
+            gap: 8px;
+        }
+
+        .nb-lv {
+            font-size: 20px;
+        }
+
+        .nb-bar--big {
+            min-width: 0;
+            height: 14px;
+        }
+
+        .nb-char__next {
+            font-size: 16px;
+            white-space: nowrap;
+        }
+
+        .nb-history-open {
+            display: inline-flex;
+            flex: none;
+            align-items: center;
+            min-height: 44px;
+            padding: 0 12px;
+            border: 1.5px solid var(--nv-edge);
+            border-radius: 8px;
+            background: var(--nv-pane);
+            color: var(--color-dj-text) !important;
+            font: 18px var(--font-screen);
+            text-decoration: none;
+        }
+
+        /* The level history slides up as a sheet. */
+        .nb-history {
+            display: none;
+        }
+
+        .nb-history:target {
+            position: fixed;
+            top: 14vh;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 41;
+            display: flex;
+            border-bottom: 0;
+            border-radius: 16px 16px 0 0;
+            box-shadow: 0 0 0 100vmax rgb(3 7 20 / 0.65);
+        }
+
+        .nb-sheet-close {
+            display: grid;
+            width: 48px;
+            height: 44px;
+            margin-left: auto;
+        }
+
+        .nb-history__head {
+            align-items: center;
+        }
+
+        .nb-treewin,
+        .nb-treewin:target {
+            position: static;
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            min-height: 0;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .nb-treewin__bar {
+            display: none;
+        }
+
+        .nb-view {
+            background-color: var(--color-dj-night);
+            background-image: radial-gradient(#1a2a55 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .nb-view.is-dragging {
+            cursor: grabbing;
+        }
+
+        .nb-world {
+            transform: translate(var(--pan-x, 0px), var(--pan-y, 0px));
+        }
+
+        .nb-world.is-gliding {
+            transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .nb-treewin .nb-tree {
+            --u: 1px;
+        }
+
+        .nb-view__hint {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            display: block !important;
+            margin: 0;
+            padding: 2px 10px;
+            border: 1.5px solid var(--nv-edge);
+            border-radius: 999px;
+            background: rgb(10 20 48 / 0.9);
+            color: var(--nv-soft);
+            font: 16px var(--font-screen);
+            pointer-events: none;
+        }
+
+        .nb-recenter:not([hidden]) {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            display: grid !important;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            border: 2px solid #000;
+            border-radius: 50%;
+            background: var(--nv-side);
+            box-shadow: 3px 3px 0 #000;
+            color: var(--color-dj-text);
+        }
+
+        .nb-recenter svg {
+            width: 22px;
+            height: 22px;
+            stroke-width: 2.2;
+        }
+
+        /* Cards instead of dots */
+        .nb-core {
+            width: 104px;
+            height: 104px;
+            box-shadow: 0 0 0 4px var(--color-dj-orange), 4px 4px 0 4px #000;
+        }
+
+        .nb-core b {
+            font-size: 26px;
+        }
+
+        .nb-skill {
+            width: 52px;
+            height: 52px;
+        }
+
+        .nb-skill__lv {
+            font-size: 19px;
+        }
+
+        .nb-skill__name {
+            top: calc(100% + 14px);
+        }
+
+        .nb-lock {
+            display: grid;
+            place-items: center;
+            width: 120px;
+            height: 52px;
+            border-radius: 10px;
+        }
+
+        .nb-lock span {
+            display: block;
+            color: var(--nb-dash);
+            font: 17px var(--font-screen);
+        }
+
+        .nb-node {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            box-sizing: border-box;
+            width: 168px;
+            height: auto;
+            min-height: 86px;
+            padding: 0 10px 8px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: var(--nv-side);
+            box-shadow: 3px 3px 0 #000;
+        }
+
+        a.nb-node:hover {
+            background: var(--nv-hover);
+            box-shadow: 3px 3px 0 #000;
+        }
+
+        .nb-node > * {
+            display: block;
+        }
+
+        .nb-node > .nb-node__stripe {
+            height: 7px;
+            margin: 0 -10px 4px;
+            background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
+        }
+
+        .nb-node > .nb-node__title,
+        .nb-node.is-label-above > .nb-node__title {
+            position: static;
+            display: -webkit-box;
+            width: auto;
+            overflow: hidden;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.25;
+            text-align: left;
+            text-shadow: none;
+            transform: none;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .nb-node__skill {
+            color: var(--nv-faint);
+            font: 15px var(--font-screen);
+        }
+
+        .nb-node > .nb-node__meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--nv-faint);
+            font: 16px var(--font-screen);
+        }
+
+        .nb-node .nb-exp {
+            font-size: 16px;
+        }
+
+        .nb-node__badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            padding: 0 6px;
+            border: 2px solid #000;
+            border-radius: 0 10px 0 8px;
+            background: var(--color-dj-orange);
+            color: var(--color-dj-ink);
+            font: 15px var(--font-screen);
+        }
+
+        /* Skill chips along the bottom glide the view to a branch */
+        .nb-jump {
+            display: flex !important;
+            flex: none;
+            gap: 8px;
+            padding: 10px 12px;
+            overflow-x: auto;
+            border-top: 2px solid var(--nv-edge);
+            background: var(--nv-side);
+        }
+
+        .nb-chip {
+            display: flex;
+            flex: none;
+            align-items: center;
+            gap: 7px;
+            min-height: 44px;
+            padding: 0 12px;
+            border: 1.5px solid var(--nv-edge);
+            border-radius: 999px;
+            background: var(--nv-pane);
+            font: 700 14px var(--font-hand);
+            text-decoration: none;
+        }
+
+        .nb-chip i {
+            width: 10px;
+            height: 10px;
+            border: 1.5px solid #000;
+            border-radius: 2px;
+            background: var(--c);
+            transform: rotate(45deg);
+        }
+
+        .nb-chip small {
+            color: var(--nv-soft);
+            font: 16px var(--font-screen);
+        }
+
+        .nb-chip.is-on {
+            border-color: #000;
+            background: #1d2c5c;
+            box-shadow: inset 0 0 0 2px var(--color-dj-orange);
+        }
+
+        .nb-window {
+            inset: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .nb-window__body {
+            grid-template-columns: minmax(0, 1fr);
+            padding: 18px;
+        }
+
+        .nb-reward {
+            position: static;
+        }
+
+        .nb-window__foot {
+            padding: 12px 16px;
+        }
+
+        .nb-window__foot .nb-ghost {
+            min-height: 44px;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .nb-app {
+            grid-template-rows: auto minmax(0, 1fr);
+            height: 100dvh;
+            min-height: 0;
+        }
+
+        .nb-char__next {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nb-world.is-gliding {
+            transition: none;
+        }
+    }
+}

@@ -87,3 +87,116 @@ document.querySelectorAll('[data-youtube]').forEach((player) => {
         frame.focus();
     });
 });
+
+/**
+ * Blog skill tree. From 1024px down it is the page: drag anywhere to look
+ * around, like the home canvas. The view starts on the filtered skill's branch.
+ */
+document.querySelectorAll('[data-skill-view]').forEach((view) => {
+    const world = view.querySelector('[data-skill-world]');
+    const recenter = view.querySelector('[data-skill-recenter]');
+    const sliding = window.matchMedia('(max-width: 1024px)');
+    let pan = { x: -Number(view.dataset.focusX || 0), y: -Number(view.dataset.focusY || 0) };
+    let drag = null;
+    let moved = false;
+
+    const apply = (glide = false) => {
+        world.classList.toggle('is-gliding', glide);
+        world.style.setProperty('--pan-x', `${pan.x}px`);
+        world.style.setProperty('--pan-y', `${pan.y}px`);
+    };
+
+    apply();
+    recenter.hidden = false;
+
+    view.addEventListener('dragstart', (event) => event.preventDefault());
+
+    view.addEventListener('pointerdown', (event) => {
+        if (!sliding.matches || event.button !== 0) {
+            return;
+        }
+
+        drag = { x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y };
+        moved = false;
+    });
+
+    view.addEventListener('pointermove', (event) => {
+        if (!drag) {
+            return;
+        }
+
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+
+        if (!moved && Math.hypot(dx, dy) < 6) {
+            return;
+        }
+
+        if (!moved) {
+            moved = true;
+            view.setPointerCapture(event.pointerId);
+            view.classList.add('is-dragging');
+        }
+
+        pan = { x: drag.panX + dx, y: drag.panY + dy };
+        apply();
+    });
+
+    const stop = () => {
+        drag = null;
+        view.classList.remove('is-dragging');
+    };
+
+    view.addEventListener('pointerup', stop);
+    view.addEventListener('pointercancel', stop);
+
+    // A drag that ends on a card must not open it.
+    view.addEventListener('click', (event) => {
+        if (moved) {
+            event.preventDefault();
+            event.stopPropagation();
+            moved = false;
+        }
+    }, true);
+
+    recenter.addEventListener('click', () => {
+        pan = { x: 0, y: 0 };
+        apply(true);
+    });
+
+    // Tabbing to a card or skill brings it into view.
+    view.addEventListener('focusin', (event) => {
+        const spot = event.target.closest('[style*="--x"]');
+
+        if (!sliding.matches || !spot) {
+            return;
+        }
+
+        view.scrollTo(0, 0);
+        pan = { x: -parseFloat(spot.style.getPropertyValue('--x')), y: -parseFloat(spot.style.getPropertyValue('--y')) };
+        apply(true);
+    });
+});
+
+/**
+ * Escape closes the skill tree pop-up or the level history sheet.
+ */
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && ['#skill-tree', '#level-history'].includes(window.location.hash)) {
+        window.location.hash = '';
+    }
+});
+
+/**
+ * post.detail: focus its close link, Escape closes it.
+ */
+document.querySelectorAll('[data-post-window]').forEach((win) => {
+    const close = win.querySelector('[data-post-close]');
+
+    close?.focus();
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && close) {
+            window.location.href = close.href;
+        }
+    });
+});

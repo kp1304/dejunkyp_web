@@ -39,9 +39,11 @@ return [
             // How the theme draws each area's vault page. "notes" is the Obsidian
             // look; "database" shows the notes as rows in a database client;
             // "songmap" places songs on a circle by their five words.
+            // "skilltree" turns posts into an RPG character: EXP, levels and a skill tree.
             'areas' => [
                 'projects' => ['layout' => 'database', 'columns' => ['role', 'kind', 'by', 'tech']],
                 'music' => ['layout' => 'songmap'],
+                'blog' => ['layout' => 'skilltree'],
             ],
         ],
 
