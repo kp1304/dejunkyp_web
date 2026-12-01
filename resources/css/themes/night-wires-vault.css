@@ -22,7 +22,6 @@
         display: grid;
         grid-template-columns: 240px minmax(0, 1fr) 290px;
         grid-template-rows: auto minmax(0, 1fr);
-        max-width: 1320px;
         height: calc(100dvh - 2 * max(2vw, 10px));
         min-height: 560px;
         margin: 0 auto;
@@ -242,11 +241,6 @@
     .nv-note {
         padding: 28px clamp(18px, 4vw, 56px) 56px;
         overflow: auto;
-    }
-
-    .nv-note__in {
-        max-width: 680px;
-        margin: 0 auto;
     }
 
     .nv-crumb {
