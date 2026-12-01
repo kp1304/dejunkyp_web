@@ -1,5 +1,6 @@
 ---
 title: Music
+graph: collapsed
 ---
 
 # Music

@@ -12,6 +12,7 @@ final readonly class Note
      * @param  list<string>  $tags
      * @param  list<array{level: int, text: string, id: string}>  $headings
      * @param  list<string>  $links  slugs of notes in the same area this note links to
+     * @param  ?string  $graph  on an area's index note, "collapsed" keeps that area's notes out of the site graph
      */
     public function __construct(
         public string $area,
@@ -26,6 +27,7 @@ final readonly class Note
         public array $links,
         public ?string $display,
         public ?string $group = null,
+        public ?string $graph = null,
     ) {}
 
     /**

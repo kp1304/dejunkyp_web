@@ -5,6 +5,7 @@ namespace App\Content;
 /**
  * Builds the whole-site graph: the PC in the middle, every site area
  * wired to it, each area's notes around it, plus [[links]] between notes.
+ * An area whose index note says `graph: collapsed` shows as its node only.
  */
 class SiteGraph
 {
@@ -24,6 +25,10 @@ class SiteGraph
         foreach ($this->content->nodes() as $area => $node) {
             $nodes[] = ['id' => $area, 'label' => $node['title'], 'kind' => 'area', 'url' => $this->vault->areaUrl($area), 'parent' => null];
             $edges[] = ['pc', $area];
+
+            if ($this->isCollapsed($area)) {
+                continue;
+            }
 
             foreach ($this->vault->notes($area) as $note) {
                 if ($note->isIndex()) {
@@ -50,8 +55,17 @@ class SiteGraph
         return ['nodes' => $nodes, 'edges' => $edges];
     }
 
-    public static function nodeId(Note $note): string
+    /**
+     * The graph node a note is shown as: its own dot, or its area's node
+     * when the note is the index or its area is collapsed.
+     */
+    public function nodeId(Note $note): string
     {
-        return $note->isIndex() ? $note->area : "{$note->area}/{$note->slug}";
+        return $note->isIndex() || $this->isCollapsed($note->area) ? $note->area : "{$note->area}/{$note->slug}";
+    }
+
+    private function isCollapsed(string $area): bool
+    {
+        return $this->vault->note($area, $area)?->graph === 'collapsed';
     }
 }

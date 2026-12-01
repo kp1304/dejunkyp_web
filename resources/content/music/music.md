@@ -1,6 +1,7 @@
 ---
 title: Music
 order: 1
+graph: collapsed
 ---
 
 # Music

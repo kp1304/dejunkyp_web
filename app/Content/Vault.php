@@ -17,7 +17,7 @@ class Vault
     /**
      * Frontmatter keys used for structure rather than shown as properties.
      */
-    private const HIDDEN_PROPERTIES = ['title', 'order', 'display', 'group'];
+    private const HIDDEN_PROPERTIES = ['title', 'order', 'display', 'group', 'graph'];
 
     /** @var array<string, Collection<string, Note>> */
     private array $loaded = [];
@@ -139,6 +139,7 @@ class Vault
             links: array_values(array_unique($links)),
             display: $frontmatter['display'] ?? null,
             group: $frontmatter['group'] ?? null,
+            graph: $frontmatter['graph'] ?? null,
         );
     }
 
