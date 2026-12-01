@@ -24,6 +24,18 @@ class VaultControllerTest extends TestCase
         $response->assertSeeInOrder(['motto', 'Fixture motto', 'tags', '#gamer', '#helper', 'used to be', 'Fixture moderator']);
     }
 
+    public function test_vault_window_shares_its_transition_name_with_its_canvas_note(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('view-transition-name: area-about', false);
+
+        $this->get('/about')
+            ->assertOk()
+            ->assertSee('<div class="nv-app" style="view-transition-name: area-about">', false)
+            ->assertSee('href="'.route('canvas').'#about"', false);
+    }
+
     public function test_wikilinks_link_to_existing_notes_and_stay_plain_text_otherwise(): void
     {
         $response = $this->get('/about');

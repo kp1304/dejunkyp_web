@@ -535,3 +535,24 @@
         transform: rotate(1.2deg) translate(3px, -2px);
     }
 }
+
+/*
+ * Page-to-page transitions. A canvas note and its area's vault window share
+ * a view-transition-name (area-{slug}), so opening a note grows it into the
+ * window and "Back to PC" shrinks the window back into its note. Everything
+ * else cross-fades. Browsers without support just load the page.
+ */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-group(*) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}

@@ -2,7 +2,7 @@
 
 <header class="nv-top">
     <span class="nv-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <a class="nv-home" href="{{ route('canvas') }}">Back to PC</a>
+    <a class="nv-home" href="{{ route('canvas') }}#{{ $area }}">Back to PC</a>
     <nav class="nv-tabs" aria-label="Site areas">
         @foreach ($areas as $slug => $item)
             <a href="{{ $item['url'] }}" @class(['nv-tab', 'is-active' => $slug === $area]) @if ($slug === $area) aria-current="page" @endif>{{ $item['title'] }}</a>

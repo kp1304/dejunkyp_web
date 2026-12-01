@@ -30,7 +30,7 @@
 @endphp
 
 <x-layouts.site :title="($post ? $post->title.' - ' : '').($index?->title ?? 'Blog').' - dejunkyp'" class="nv-page">
-    <div class="nv-app nb-app">
+    <div class="nv-app nb-app" style="view-transition-name: area-{{ $area }}">
         {{-- While a post.detail window is open, everything behind it is inert. --}}
         <div class="nb-backstage" @if ($post) inert @endif>
         <x-themes.night-wires.vault-top :area="$area" :areas="$areas" :servers="$servers" />

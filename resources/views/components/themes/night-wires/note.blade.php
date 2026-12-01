@@ -14,7 +14,7 @@
     @isset($layout['port']) data-port="{{ $layout['port'] }}" @endisset
     style="left: {{ $layout['x'] }}px; top: {{ $layout['y'] }}px; --tilt: {{ $layout['tilt'] ?? 0 }}deg; --tape: var(--color-dj-{{ $layout['tape'] ?? 'blue' }});"
 >
-    <span class="nw-note__paper">
+    <span class="nw-note__paper" style="view-transition-name: area-{{ $slug }}">
         @if ($layout['wire'] === 'tangle')
             <span class="nw-note__tape" aria-hidden="true"></span>
         @endif

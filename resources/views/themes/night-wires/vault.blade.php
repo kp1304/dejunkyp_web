@@ -1,5 +1,5 @@
 <x-layouts.site :title="$note->title.' - dejunkyp'" class="nv-page">
-    <div class="nv-app">
+    <div class="nv-app" style="view-transition-name: area-{{ $area }}">
         <x-themes.night-wires.vault-top :area="$area" :areas="$areas" :servers="$servers" />
 
         <nav class="nv-side" aria-label="Notes in {{ $areas[$area]['title'] }}">

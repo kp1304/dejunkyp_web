@@ -25,7 +25,7 @@
 @endphp
 
 <x-layouts.site :title="($song ? $note->title.' - ' : '').($index?->title ?? 'Music').' - dejunkyp'" class="nv-page">
-    <div class="nv-app nm-app">
+    <div class="nv-app nm-app" style="view-transition-name: area-{{ $area }}">
         {{-- While a song window is open, everything behind it is inert. --}}
         <div class="nm-backstage" @if ($song) inert @endif>
         <x-themes.night-wires.vault-top :area="$area" :areas="$areas" :servers="$servers" />

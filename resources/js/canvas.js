@@ -67,7 +67,7 @@ export function initCanvas(viewport, theme) {
         }
     };
 
-    const focusNode = (slug) => {
+    const focusNode = (slug, animate = true) => {
         const node = world.querySelector(`[data-node="${CSS.escape(slug)}"]`);
 
         if (!node) {
@@ -75,7 +75,7 @@ export function initCanvas(viewport, theme) {
         }
 
         hasInteracted = true;
-        fitTo([node], true, 1.3);
+        fitTo([node], animate, 1.3);
         node.focus({ preventScroll: true });
         history.replaceState(null, '', `#${slug}`);
     };
@@ -259,8 +259,10 @@ export function initCanvas(viewport, theme) {
 
         const slug = decodeURIComponent(location.hash.slice(1));
 
+        // Coming back from a vault: land on its note straight away, so the
+        // window shrinks into the note instead of the camera flying after it.
         if (slug) {
-            focusNode(slug);
+            focusNode(slug, false);
         }
     };
 
