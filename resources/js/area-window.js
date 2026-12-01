@@ -95,6 +95,24 @@ export function pinnedWindows() {
     return Object.fromEntries([...pinned].map(([area, spot]) => [area, { x: spot.x, y: spot.y, w: spot.width, h: spot.height }]));
 }
 
+const viewOn = (spot) => ({ scale: 1, x: MARGIN.left - spot.x, y: MARGIN.top - spot.y });
+
+/**
+ * Fly the camera back to an open window, so it fills the screen again.
+ * False when there is nothing to fly to (closed, or a phone-size screen).
+ */
+export function focusWindow(canvas, area) {
+    const spot = pinned.get(area);
+
+    if (!DESKTOP.matches || !spot) {
+        return false;
+    }
+
+    canvas.setView(viewOn(spot), true);
+
+    return true;
+}
+
 /**
  * The window of this area closed: the next one gets a fresh spot.
  */
@@ -140,7 +158,7 @@ export function initAreaWindow(win, canvas, signal) {
                 window.innerHeight - MARGIN.top - MARGIN.bottom,
             );
             pinned.set(area, spot);
-            canvas.setView({ scale: 1, x: MARGIN.left - spot.x, y: MARGIN.top - spot.y });
+            canvas.setView(viewOn(spot));
         }
 
         win.style.width = `${spot.width}px`;
@@ -151,5 +169,8 @@ export function initAreaWindow(win, canvas, signal) {
 
     setUp();
     DESKTOP.addEventListener('change', setUp, { signal });
+    win.querySelectorAll('[data-window-focus]').forEach((button) => {
+        button.addEventListener('click', () => focusWindow(canvas, area), { signal });
+    });
     signal.addEventListener('abort', () => stopFollowing());
 }

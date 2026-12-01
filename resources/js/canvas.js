@@ -293,10 +293,10 @@ export function initCanvas(viewport, theme, { open = (href) => location.assign(h
     return {
         redraw: draw,
         view: () => view,
-        setView: (next) => {
+        setView: (next, animate = false) => {
             hasInteracted = true;
             view = { ...next };
-            apply(false);
+            apply(animate);
         },
         watch: (watcher) => {
             watchers.add(watcher);

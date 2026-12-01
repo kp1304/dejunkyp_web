@@ -11,7 +11,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const pathOf = (url) => url.pathname + url.search;
 
-export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWindow }) {
+export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWindow, focusWindow }) {
     const areas = new Set([...canvas.querySelectorAll('[data-node]')].map((node) => node.dataset.node));
     const homeTitle = document.querySelector('[data-area-window]') ? 'dejunkyp' : document.title;
     let canvasApi = null;
@@ -236,6 +236,19 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
             event.preventDefault();
             open(url.href);
         });
+
+        // A dock button for an area whose window is open flies to the window, not the hidden note.
+        document.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-focus]');
+            const area = button?.dataset.focus;
+
+            if (!area || !windowFor(area) || !canvasApi || !focusWindow(canvasApi, area)) {
+                return;
+            }
+
+            event.stopPropagation();
+            raise(area, { updateUrl: true });
+        }, true);
 
         // Using a window brings it to the top and puts its page in the address bar.
         const use = (event) => {

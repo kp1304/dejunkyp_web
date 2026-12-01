@@ -1,5 +1,5 @@
 import { initAreaNavigation } from './area-navigation';
-import { forgetPinnedWindow, initAreaWindow, pinnedWindows } from './area-window';
+import { focusWindow, forgetPinnedWindow, initAreaWindow, pinnedWindows } from './area-window';
 import { initCanvas } from './canvas';
 import nightWires from './themes/night-wires';
 
@@ -223,7 +223,7 @@ const stopWindow = (win) => {
 const viewport = document.querySelector('[data-canvas]');
 
 if (viewport) {
-    const navigation = initAreaNavigation(viewport, { startWindow, stopWindow, forgetWindow: forgetPinnedWindow });
+    const navigation = initAreaNavigation(viewport, { startWindow, stopWindow, forgetWindow: forgetPinnedWindow, focusWindow });
 
     canvas = initCanvas(viewport, theme, { open: navigation.open, windows: pinnedWindows });
     navigation.attach(canvas);

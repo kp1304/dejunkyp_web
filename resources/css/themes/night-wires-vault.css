@@ -61,11 +61,24 @@
     }
 
     .nv-dots i,
-    .nv-dots__close {
+    .nv-dots__close,
+    .nv-dots__focus {
         width: 12px;
         height: 12px;
+        padding: 0;
+        border: 0;
         border-radius: 50%;
         background: var(--nv-edge);
+    }
+
+    /* The green light flies the canvas back to this window, like "focus". */
+    .nv-dots__focus {
+        background: var(--color-dj-green);
+        cursor: pointer;
+    }
+
+    .nv-dots__focus:hover {
+        box-shadow: 0 0 0 3px rgb(47 220 107 / 0.35);
     }
 
     /* The red light closes the window, like the button on the right. */
@@ -78,12 +91,51 @@
         box-shadow: 0 0 0 3px rgb(255 122 26 / 0.35);
     }
 
+    /* Flies the canvas back to this window (desktop, where windows sit on the canvas). */
+    .nv-focus {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 8px 0 auto;
+        padding: 4px 12px;
+        border: 2px solid var(--nv-edge);
+        border-radius: 8px;
+        background: var(--nv-pane);
+        color: var(--nv-soft);
+        font: 700 15px var(--font-hand);
+        cursor: pointer;
+    }
+
+    .nv-focus:hover {
+        border-color: var(--color-dj-blue);
+        color: var(--color-dj-text);
+    }
+
+    .nv-focus svg {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+
+    @media (max-width: 1024px) {
+        .nv-focus {
+            display: none;
+        }
+
+        .nv-top .nv-home {
+            margin-left: auto;
+        }
+    }
+
     .nv-home {
         display: inline-flex;
         align-items: center;
         gap: 6px;
         align-self: center;
-        margin: 0 0 0 auto;
+        margin: 0;
         padding: 4px 12px;
         border: 2px solid #000;
         border-radius: 8px;
