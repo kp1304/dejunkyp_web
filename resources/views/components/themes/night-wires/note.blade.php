@@ -1,4 +1,4 @@
-@props(['slug', 'node', 'layout'])
+@props(['slug', 'node', 'layout', 'open' => false])
 
 @php
     $tag = $node['url'] ? 'a' : 'button';
@@ -6,7 +6,7 @@
 
 <{{ $tag }}
     @if ($node['url']) href="{{ $node['url'] }}" @else type="button" @endif
-    class="nw-note nw-note--{{ $layout['wire'] }}"
+    @class(['nw-note', 'nw-note--'.$layout['wire'], 'is-open' => $open])
     data-node="{{ $slug }}"
     data-focus="{{ $slug }}"
     data-wire="{{ $layout['wire'] }}"
@@ -14,7 +14,7 @@
     @isset($layout['port']) data-port="{{ $layout['port'] }}" @endisset
     style="left: {{ $layout['x'] }}px; top: {{ $layout['y'] }}px; --tilt: {{ $layout['tilt'] ?? 0 }}deg; --tape: var(--color-dj-{{ $layout['tape'] ?? 'blue' }});"
 >
-    <span class="nw-note__paper" style="view-transition-name: area-{{ $slug }}">
+    <span class="nw-note__paper" data-transition-name="area-{{ $slug }}" @unless ($open) style="view-transition-name: area-{{ $slug }}" @endunless>
         @if ($layout['wire'] === 'tangle')
             <span class="nw-note__tape" aria-hidden="true"></span>
         @endif

@@ -12,7 +12,7 @@ const NARROW_WIDTH = 640;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-export function initCanvas(viewport, theme) {
+export function initCanvas(viewport, theme, { open = (href) => location.assign(href) } = {}) {
     const world = viewport.querySelector('[data-world]');
     const wires = viewport.querySelector('[data-wires]');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,10 +20,14 @@ export function initCanvas(viewport, theme) {
 
     let view = { x: 0, y: 0, scale: 1 };
     let hasInteracted = false;
+    const watchers = new Set();
 
     const apply = (animate = false) => {
-        world.classList.toggle('is-flying', animate && !reduceMotion);
+        const flying = animate && !reduceMotion;
+
+        world.classList.toggle('is-flying', flying);
         world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+        watchers.forEach((watcher) => watcher(view, flying));
         viewport.style.backgroundPosition = `${view.x}px ${view.y}px`;
         viewport.style.backgroundSize = `${dotSize * view.scale}px ${dotSize * view.scale}px`;
     };
@@ -235,10 +239,10 @@ export function initCanvas(viewport, theme) {
             history.replaceState(null, '', location.pathname + location.search);
             goHome(true);
         } else if (target.matches('a[href]')) {
-            // Follow the wire: fly to the note first, then open it.
+            // Follow the wire: the note lifts off the canvas, then its window opens.
             event.preventDefault();
-            focusNode(target.dataset.focus);
-            setTimeout(() => location.assign(target.href), reduceMotion ? 0 : 650);
+            target.classList.add('is-lifting');
+            setTimeout(() => open(target.href), reduceMotion ? 0 : 220);
         } else {
             focusNode(target.dataset.focus);
         }
@@ -251,7 +255,18 @@ export function initCanvas(viewport, theme) {
         node.addEventListener('pointerleave', () => wireFor()?.classList.remove('is-hot'));
     });
 
-    const draw = () => theme.drawWires(wires, world);
+    // A note whose window is open is hidden, and so is its wire.
+    const hideOpenWires = () => {
+        wires.querySelectorAll('[data-wire-for]').forEach((wire) => {
+            const node = world.querySelector(`[data-node="${CSS.escape(wire.dataset.wireFor)}"]`);
+            wire.classList.toggle('is-open', node?.classList.contains('is-open') ?? false);
+        });
+    };
+
+    const draw = () => {
+        theme.drawWires(wires, world);
+        hideOpenWires();
+    };
 
     const start = () => {
         draw();
@@ -280,4 +295,41 @@ export function initCanvas(viewport, theme) {
             goHome(false);
         }
     });
+
+    /**
+     * For things pinned to the canvas (an area's window): follow the camera,
+     * move it, and find where a note sits in canvas coordinates.
+     */
+    return {
+        hideOpenWires,
+        view: () => view,
+        setView: (next) => {
+            hasInteracted = true;
+            view = { ...next };
+            apply(false);
+        },
+        watch: (watcher) => {
+            watchers.add(watcher);
+
+            return () => watchers.delete(watcher);
+        },
+        // The box around everything matching the selector, in canvas coordinates.
+        boxOf: (selector) => {
+            const boxes = [...world.querySelectorAll(selector)].map(boxOf);
+
+            if (boxes.length === 0) {
+                return null;
+            }
+
+            const left = Math.min(...boxes.map((b) => b.x));
+            const top = Math.min(...boxes.map((b) => b.y));
+
+            return {
+                x: left,
+                y: top,
+                w: Math.max(...boxes.map((b) => b.x + b.w)) - left,
+                h: Math.max(...boxes.map((b) => b.y + b.h)) - top,
+            };
+        },
+    };
 }

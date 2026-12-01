@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Content\SiteCanvas;
 use App\Content\SiteContent;
 use App\Content\SiteGraph;
 use App\Content\SkillTree;
@@ -16,7 +17,7 @@ class VaultController extends Controller
     /**
      * Show one note of a site area's vault in the active theme.
      */
-    public function __invoke(Request $request, Vault $vault, SiteGraph $graph, SiteContent $content, ThemeManager $themes, SongMap $songMap, SkillTree $skillTree, string $area, ?string $note = null): View
+    public function __invoke(Request $request, Vault $vault, SiteGraph $graph, SiteContent $content, ThemeManager $themes, SongMap $songMap, SkillTree $skillTree, SiteCanvas $canvas, string $area, ?string $note = null): View
     {
         $current = $vault->note($area, $note ?? $area);
 
@@ -44,6 +45,8 @@ class VaultController extends Controller
                 'url' => $vault->areaUrl($slug),
             ]),
             'servers' => $content->servers(),
+            'canvasNodes' => $canvas->nodes(),
+            'settings' => $settings,
             'graph' => $graph->build(),
             'graphCurrent' => $graph->nodeId($current),
             'graphLayout' => collect($settings['nodes'])->map(fn (array $node) => [$node['x'], $node['y']]),

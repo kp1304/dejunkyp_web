@@ -25,7 +25,10 @@
 @endphp
 
 <x-layouts.site :title="($song ? $note->title.' - ' : '').($index?->title ?? 'Music').' - dejunkyp'" class="nv-page">
-    <div class="nv-app nm-app" style="view-transition-name: area-{{ $area }}">
+    <x-themes.night-wires.canvas-world :nodes="$canvasNodes" :servers="$servers" :settings="$settings" :current="$area" />
+    <x-themes.night-wires.canvas-chrome :nodes="$canvasNodes" :settings="$settings" :current="$area" />
+
+    <div data-area-window="{{ $area }}" class="nv-app nm-app" style="view-transition-name: area-{{ $area }}">
         {{-- While a song window is open, everything behind it is inert. --}}
         <div class="nm-backstage" @if ($song) inert @endif>
         <x-themes.night-wires.vault-top :area="$area" :areas="$areas" :servers="$servers" />

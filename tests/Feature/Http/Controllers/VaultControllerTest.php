@@ -30,10 +30,22 @@ class VaultControllerTest extends TestCase
             ->assertOk()
             ->assertSee('view-transition-name: area-about', false);
 
+        $response = $this->get('/about')
+            ->assertOk()
+            ->assertSee('<div data-area-window="about" class="nv-app" style="view-transition-name: area-about">', false)
+            ->assertSee('href="'.route('canvas').'#about"', false);
+
+        $this->assertSame(1, substr_count($response->getContent(), 'view-transition-name: area-about'));
+    }
+
+    public function test_vault_window_floats_on_the_live_canvas(): void
+    {
         $this->get('/about')
             ->assertOk()
-            ->assertSee('<div class="nv-app" style="view-transition-name: area-about">', false)
-            ->assertSee('href="'.route('canvas').'#about"', false);
+            ->assertSee('data-canvas', false)
+            ->assertSee('class="nw-dock nw-chrome--behind"', false)
+            ->assertSee('view-transition-name: area-music', false)
+            ->assertSee('class="nw-note nw-note--tangle is-open"', false);
     }
 
     public function test_wikilinks_link_to_existing_notes_and_stay_plain_text_otherwise(): void

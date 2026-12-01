@@ -52,6 +52,7 @@
         touch-action: none;
         cursor: grab;
         outline: none;
+        user-select: none;
         background-color: var(--color-dj-night);
         background-image: radial-gradient(var(--color-dj-dot) 1.5px, transparent 1.6px);
         background-size: 22px 22px;
@@ -290,6 +291,23 @@
 
     .nw-note:hover .nw-note__paper {
         transform: rotate(var(--tilt, 0deg)) translateY(-4px);
+    }
+
+    /* Its window is open: the note and its wire step aside, so it can't open twice. */
+    .nw-note.is-open,
+    .nw-wire.is-open {
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    /* Clicked: the note lifts off the canvas before its window opens. */
+    .nw-note.is-lifting .nw-note__paper {
+        box-shadow: 12px 16px 0 #000;
+        transform: rotate(var(--tilt, 0deg)) translateY(-12px) scale(1.05);
+    }
+
+    .nw-note--lan.is-lifting .nw-note__paper {
+        box-shadow: 10px 12px 0 var(--color-dj-blue);
     }
 
     .nw-note:focus-visible {
@@ -549,6 +567,37 @@
 ::view-transition-group(*) {
     animation-duration: 0.45s;
     animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/*
+ * A note and its window are very different pictures (white paper, dark
+ * window). Fade the one leaving out almost at once, so a white note never
+ * gets stretched to full size: the dark window grows out of the note, and
+ * shrinks back into it.
+ */
+.nw-note__paper,
+.nv-app[data-area-window] {
+    view-transition-class: area;
+}
+
+::view-transition-old(*.area) {
+    animation: area-leave 0.12s ease-out both;
+}
+
+::view-transition-new(*.area) {
+    animation: area-arrive 0.3s ease-out both;
+}
+
+@keyframes area-leave {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes area-arrive {
+    from {
+        opacity: 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
