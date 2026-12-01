@@ -48,8 +48,6 @@ class VaultController extends Controller
             'canvasNodes' => $canvas->nodes(),
             'settings' => $settings,
             'graph' => $graph->build(),
-            'graphCurrent' => $graph->nodeId($current),
-            'graphLayout' => collect($settings['nodes'])->map(fn (array $node) => [$node['x'], $node['y']]),
             'vault' => $vault,
             'columns' => $design['columns'] ?? [],
             'songs' => $songs,

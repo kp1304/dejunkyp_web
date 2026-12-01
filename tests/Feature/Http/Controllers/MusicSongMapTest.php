@@ -109,7 +109,7 @@ class MusicSongMapTest extends TestCase
 
         $response->assertOk();
         $response->assertSeeInOrder(['class="nm-window__title"', 'lang="ja"', '>しゅくだい</h2>'], false);
-        $response->assertDontSee("data-graph=''", false);
+        $response->assertDontSee("data-site-map=''", false);
     }
 
     public function test_artist_shows_when_only_a_latin_name_is_given(): void

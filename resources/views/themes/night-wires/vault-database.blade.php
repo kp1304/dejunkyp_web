@@ -7,7 +7,7 @@
 
 <x-layouts.site :title="$note->title.' - dejunkyp'" class="nv-page">
     <x-themes.night-wires.canvas-world :nodes="$canvasNodes" :servers="$servers" :settings="$settings" :current="$area" />
-    <x-themes.night-wires.canvas-chrome :nodes="$canvasNodes" :settings="$settings" :current="$area" />
+    <x-themes.night-wires.canvas-chrome :nodes="$canvasNodes" :settings="$settings" :graph="$graph" :current="$area" />
 
     <div data-area-window="{{ $area }}" class="nv-app nd-app" style="view-transition-name: area-{{ $area }}">
         <x-themes.night-wires.vault-top :area="$area" />
@@ -112,7 +112,5 @@
         </main>
 
         <x-themes.night-wires.vault-right :area="$area" :note="$note" :backlinks="$backlinks" :vault="$vault" />
-
-        <x-themes.night-wires.graph-window :graph="$graph" :current="$graphCurrent" :layout="$graphLayout" />
     </div>
 </x-layouts.site>

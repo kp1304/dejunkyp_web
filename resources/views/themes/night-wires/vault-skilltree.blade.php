@@ -31,7 +31,7 @@
 
 <x-layouts.site :title="($post ? $post->title.' - ' : '').($index?->title ?? 'Blog').' - dejunkyp'" class="nv-page">
     <x-themes.night-wires.canvas-world :nodes="$canvasNodes" :servers="$servers" :settings="$settings" :current="$area" />
-    <x-themes.night-wires.canvas-chrome :nodes="$canvasNodes" :settings="$settings" :current="$area" />
+    <x-themes.night-wires.canvas-chrome :nodes="$canvasNodes" :settings="$settings" :graph="$graph" :current="$area" />
 
     <div data-area-window="{{ $area }}" class="nv-app nb-app" style="view-transition-name: area-{{ $area }}">
         {{-- While a post.detail window is open, everything behind it is inert. --}}
@@ -131,8 +131,6 @@
                 @endforeach
             </nav>
         </main>
-
-        <x-themes.night-wires.graph-window :graph="$graph" :current="$graphCurrent" :layout="$graphLayout" />
         </div>
 
         @if ($post)

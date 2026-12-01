@@ -889,10 +889,6 @@
             display: none;
         }
 
-        .nb-app .nv-gwin {
-            display: none !important;
-        }
-
         .nb-char {
             flex-wrap: nowrap;
             gap: 10px;

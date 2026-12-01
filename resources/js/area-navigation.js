@@ -11,12 +11,14 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const pathOf = (url) => url.pathname + url.search;
 
-export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWindow, focusWindow }) {
+export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWindow }) {
     const areas = new Set([...canvas.querySelectorAll('[data-node]')].map((node) => node.dataset.node));
     const homeTitle = document.querySelector('[data-area-window]') ? 'dejunkyp' : document.title;
     let canvasApi = null;
     let pending = null;
     let layer = 10;
+    const watchers = new Set();
+    const changed = () => watchers.forEach((watcher) => watcher());
 
     /** Open areas, the one used last at the end. */
     let stack = [];
@@ -66,8 +68,9 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
         document.body.classList.toggle('nv-page', any);
         document.body.classList.toggle('nw-canvas-page', !any);
         canvas.classList.toggle('nw-viewport--behind', any);
-        document.querySelectorAll('.nw-header, .nw-dock').forEach((element) => element.classList.toggle('nw-chrome--behind', any));
+        document.querySelectorAll('.nw-header').forEach((element) => element.classList.toggle('nw-chrome--behind', any));
         document.title = top()?.dataset.title ?? homeTitle;
+        changed();
     };
 
     /**
@@ -87,6 +90,7 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
             win.style.zIndex = String(++layer);
             document.querySelectorAll('[data-area-window]').forEach((other) => other.classList.toggle('is-active-window', other === win));
             document.title = win.dataset.title;
+            changed();
         }
 
         if (updateUrl && pathOf(new URL(win.dataset.url, window.location.origin)) !== pathOf(window.location)) {
@@ -237,19 +241,6 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
             open(url.href);
         });
 
-        // A dock button for an area whose window is open flies to the window, not the hidden note.
-        document.addEventListener('click', (event) => {
-            const button = event.target.closest('button[data-focus]');
-            const area = button?.dataset.focus;
-
-            if (!area || !windowFor(area) || !canvasApi || !focusWindow(canvasApi, area)) {
-                return;
-            }
-
-            event.stopPropagation();
-            raise(area, { updateUrl: true });
-        }, true);
-
         // Using a window brings it to the top and puts its page in the address bar.
         const use = (event) => {
             const win = event.target.closest?.('[data-area-window]');
@@ -301,5 +292,15 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
 
     refresh();
 
-    return { open, listen, attach };
+    return {
+        open,
+        listen,
+        attach,
+        raise: (area) => raise(area, { updateUrl: true }),
+        // Open areas, the one in use last; and the page each one shows.
+        openAreas: () => [...stack],
+        pageOf: (area) => windowFor(area)?.dataset.url ?? null,
+        // Called whenever windows open, close or change order.
+        watch: (watcher) => watchers.add(watcher),
+    };
 }

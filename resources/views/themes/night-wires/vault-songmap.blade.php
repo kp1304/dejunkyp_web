@@ -26,7 +26,7 @@
 
 <x-layouts.site :title="($song ? $note->title.' - ' : '').($index?->title ?? 'Music').' - dejunkyp'" class="nv-page">
     <x-themes.night-wires.canvas-world :nodes="$canvasNodes" :servers="$servers" :settings="$settings" :current="$area" />
-    <x-themes.night-wires.canvas-chrome :nodes="$canvasNodes" :settings="$settings" :current="$area" />
+    <x-themes.night-wires.canvas-chrome :nodes="$canvasNodes" :settings="$settings" :graph="$graph" :current="$area" />
 
     <div data-area-window="{{ $area }}" class="nv-app nm-app" style="view-transition-name: area-{{ $area }}">
         {{-- While a song window is open, everything behind it is inert. --}}
@@ -84,8 +84,6 @@
                 <div><dt>shape</dt><dd>simple <i class="nm-key"></i><i class="nm-key nm-key--complex"></i> complex</dd></div>
             </dl>
         </main>
-
-        <x-themes.night-wires.graph-window :graph="$graph" :current="$graphCurrent" :layout="$graphLayout" />
         </div>
 
         @if ($song)

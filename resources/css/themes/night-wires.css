@@ -435,90 +435,398 @@
         border-radius: 8px;
     }
 
-    /* Dock */
-    .nw-dock {
+    /* site.graph: the map you get around with (site-map.js places and draws it). */
+    .nw-map {
         position: fixed;
-        z-index: 2;
-        bottom: max(16px, env(safe-area-inset-bottom));
-        left: 50%;
+        z-index: 1000;
+        bottom: 16px;
+        left: 16px;
         display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 8px;
-        width: max-content;
-        max-width: calc(100vw - 32px);
-        padding: 8px;
-        border: 2px solid var(--color-dj-line);
-        border-radius: 16px;
-        background: color-mix(in srgb, var(--color-dj-night) 88%, transparent);
-        transform: translateX(-50%);
+        flex-direction: column;
+        width: 300px;
+        height: 40px;
+        overflow: hidden;
+        border: 2px solid #000;
+        border-radius: 10px;
+        background: var(--color-dj-night);
+        box-shadow: 5px 5px 0 #000, 0 0 0 1px var(--color-dj-line);
+        transition: left 0.25s, top 0.25s, width 0.25s, height 0.25s;
     }
 
-    .nw-dock button,
-    .nw-dock a {
-        min-height: 40px;
-        padding: 6px 14px;
-        border: 2px solid var(--color-dj-line);
-        border-radius: 10px;
-        background: none;
+    /* Bar in the top half of the screen: the map opens below it. */
+    .nw-map.is-below {
+        flex-direction: column-reverse;
+    }
+
+    .nw-map.is-moving {
+        transition: none;
+    }
+
+    .nw-map__body {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+        background-image: radial-gradient(#16264f 1px, transparent 1px);
+        background-size: 12px 12px;
+        transition: opacity 0.18s ease;
+    }
+
+    /* Shrinking, growing or closed: the map fades instead of being squeezed. */
+    .nw-map.is-bar .nw-map__body,
+    .nw-map.is-resizing .nw-map__body {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .nw-map.is-moving-map .nw-map__body {
+        cursor: grabbing;
+    }
+
+    .nw-map.is-moving-canvas .nw-map__body {
+        cursor: move;
+    }
+
+    /* Before (or without) the script: a plain list of areas. */
+    .nw-map__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        margin: 0;
+        padding: 12px 14px;
+        list-style: none;
+    }
+
+    .nw-map__list a {
         color: var(--color-dj-text);
-        font: 700 15px var(--font-hand);
-        text-decoration: none;
+    }
+
+    .nw-map__bar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        height: 40px;
+        padding: 0 6px 0 10px;
+        border-top: 2px solid #000;
+        background: var(--color-dj-purple);
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        transition: border-color 0.2s;
+    }
+
+    .nw-map.is-below .nw-map__bar {
+        border-top: 0;
+        border-bottom: 2px solid #000;
+    }
+
+    .nw-map.is-bar .nw-map__bar {
+        border-color: transparent;
+    }
+
+    .nw-map.is-moving .nw-map__bar {
+        cursor: grabbing;
+    }
+
+    .nw-map__icon {
+        flex: none;
+        width: 18px;
+        height: 18px;
+    }
+
+    .nw-map__title {
+        margin: 0;
+        color: var(--color-dj-text);
+        font: 20px var(--font-screen);
+    }
+
+    .nw-map__status {
+        color: var(--color-dj-lilac);
+        font: 16px var(--font-screen);
+        white-space: nowrap;
+    }
+
+    .nw-map__themes {
+        display: flex;
+        gap: 6px;
+        font: 15px var(--font-screen);
+    }
+
+    .nw-map__themes a {
+        color: var(--color-dj-mist);
+    }
+
+    .nw-map__themes a[aria-current] {
+        color: var(--color-dj-orange);
+    }
+
+    .nw-map__sizes {
+        display: flex;
+        margin-left: auto;
+        padding: 2px;
+        border: 2px solid #000;
+        border-radius: 8px;
+        background: var(--color-dj-night);
+    }
+
+    .nw-map__sizes button {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 5px;
+        background: none;
+        color: #9fb0d6;
         cursor: pointer;
     }
 
-    .nw-dock button:hover,
-    .nw-dock a:hover {
-        border-color: var(--color-dj-blue);
-    }
-
-    .nw-dock button:focus-visible,
-    .nw-dock a:focus-visible {
-        outline: 3px solid var(--color-dj-blue);
-        outline-offset: 2px;
-    }
-
-    .nw-dock .nw-dock__home {
-        border-color: #000;
-        background: var(--color-dj-orange);
+    .nw-map__sizes button[aria-pressed="true"] {
+        background: var(--color-dj-blue);
         color: var(--color-dj-ink);
     }
 
-    .nw-dock__themes {
-        display: flex;
-        gap: 8px;
+    .nw-map__sizes svg {
+        width: 16px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
     }
 
-    .nw-dock__themes a[aria-current] {
-        border-color: var(--color-dj-orange);
+    .nw-map button:focus-visible {
+        outline: 2px solid var(--color-dj-orange);
+        outline-offset: 2px;
+    }
+
+    .nw-map__lines {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    .nw-map__lines path {
+        fill: none;
+        stroke: var(--color-dj-line);
+        stroke-width: 2;
+    }
+
+    .nw-map__lines path.is-open {
+        stroke: var(--color-dj-blue);
+    }
+
+    .nw-map__lines path.is-dashed {
+        stroke-dasharray: 2 4;
+    }
+
+    /* Thin links from an area to its notes, like Obsidian's graph. */
+    .nw-map__lines path.is-note {
+        stroke: #22335f;
+        stroke-width: 1;
+    }
+
+    .nw-map__window {
+        position: absolute;
+        padding: 0;
+        border: 2px solid var(--color-dj-blue);
+        border-radius: 3px;
+        background: rgb(54 188 247 / 0.22);
+        cursor: pointer;
+    }
+
+    .nw-map__pc {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 24px;
+        margin: -12px 0 0 -14px;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+    }
+
+    .nw-map__pc i {
+        width: 18px;
+        height: 13px;
+        border: 2px solid #000;
+        border-radius: 2px;
+        background: var(--color-dj-blue);
+    }
+
+    .nw-map__area,
+    .nw-map__note {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #9fb0d6;
+        font: 14px var(--font-screen);
+        white-space: nowrap;
+        text-shadow: 0 0 3px var(--color-dj-night), 0 0 3px var(--color-dj-night);
+        cursor: pointer;
+    }
+
+    /* The dot sits on the spot, the name under it. */
+    .nw-map__area {
+        flex-direction: column;
+        gap: 1px;
+        transform: translate(-50%, -9px);
+    }
+
+    .nw-map__area i {
+        width: 14px;
+        height: 14px;
+        border: 2px solid #000;
+        border-radius: 50%;
+        background: var(--area, var(--color-dj-blue));
+    }
+
+    .nw-map__area.is-open {
+        color: var(--color-dj-text);
+    }
+
+    .nw-map__area.is-open i {
+        background: var(--color-dj-orange);
+    }
+
+    .nw-map__note {
+        gap: 4px;
+        transform: translate(-5px, -50%);
+    }
+
+    .nw-map__note.is-flip {
+        flex-direction: row-reverse;
+        transform: translate(calc(-100% + 5px), -50%);
+    }
+
+    .nw-map__note i {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border: 1px solid #000;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .nw-map__note span {
+        display: none;
+    }
+
+    .nw-map.is-big .nw-map__note span {
+        display: inline;
+    }
+
+    /* Long names are cut short on the map; the full name is the button's label. */
+    .nw-map__note span {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nw-map.is-big .nw-map__area {
+        font-size: 18px;
+    }
+
+    .nw-map__note.is-shown {
+        color: var(--color-dj-orange);
+    }
+
+    .nw-map__area:hover,
+    .nw-map__note:hover {
+        color: var(--color-dj-text);
+    }
+
+    /* The view on the canvas: drag inside it to move the canvas. */
+    .nw-map__frame {
+        position: absolute;
+        border: 2px solid var(--color-dj-text);
+        border-radius: 3px;
+        box-shadow: 0 0 0 999px rgb(3 7 20 / 0.35);
+        pointer-events: none;
+    }
+
+    .nw-map-backdrop {
+        position: fixed;
+        z-index: 999;
+        inset: 0;
+        background: rgb(3 7 20 / 0.55);
+    }
+
+    .nw-map-backdrop[hidden] {
+        display: none;
+    }
+
+    /* Phones and tablets: a bar along the bottom that opens the map as a sheet. */
+    @media (max-width: 1024px) {
+        .nw-map {
+            top: auto;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: auto;
+            border-width: 2px 0 0;
+            border-radius: 16px 16px 0 0;
+            box-shadow: 0 -10px 30px rgb(0 0 0 / 0.5);
+            transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .nw-map.is-big {
+            border-radius: 0;
+        }
+
+        .nw-map__bar {
+            height: 60px;
+            padding: 0 8px env(safe-area-inset-bottom) 14px;
+            cursor: pointer;
+        }
+
+        .nw-map__title {
+            font-size: 22px;
+        }
+
+        .nw-map__body {
+            cursor: default;
+        }
+
+        .nw-map__sizes button {
+            width: 44px;
+            height: 38px;
+        }
+
+        .nw-map__area {
+            min-width: 44px;
+            min-height: 44px;
+            font-size: 18px;
+        }
+
+        .nw-map__note {
+            min-height: 32px;
+            font-size: 16px;
+        }
+
+        /* Keep the end of a page clear of the bar. */
+        body.nv-page {
+            padding-bottom: 64px;
+        }
     }
 
     @media (max-width: 640px) {
         .nw-header__name {
             font-size: 22px;
-        }
-
-        .nw-dock {
-            right: max(12px, env(safe-area-inset-right));
-            left: max(12px, env(safe-area-inset-left));
-            flex-wrap: nowrap;
-            justify-content: flex-start;
-            width: auto;
-            max-width: none;
-            overflow-x: auto;
-            transform: none;
-        }
-
-        .nw-dock button,
-        .nw-dock a {
-            flex: none;
-        }
-
-        .nw-dock button,
-        .nw-dock a {
-            white-space: nowrap;
-            padding: 4px 10px;
-            font-size: 14px;
         }
     }
 

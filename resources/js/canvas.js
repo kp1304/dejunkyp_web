@@ -228,17 +228,13 @@ export function initCanvas(viewport, theme, { open = (href) => location.assign(h
     });
 
     document.addEventListener('click', (event) => {
-        const target = event.target.closest('[data-focus], [data-canvas-home]');
+        const target = event.target.closest('[data-focus]');
 
         if (!target) {
             return;
         }
 
-        if (target.hasAttribute('data-canvas-home')) {
-            hasInteracted = false;
-            history.replaceState(null, '', location.pathname + location.search);
-            goHome(true);
-        } else if (target.matches('a[href]')) {
+        if (target.matches('a[href]')) {
             // Follow the wire: the note lifts off the canvas, then its window opens.
             event.preventDefault();
             target.classList.add('is-lifting');
@@ -293,6 +289,12 @@ export function initCanvas(viewport, theme, { open = (href) => location.assign(h
     return {
         redraw: draw,
         view: () => view,
+        size: () => ({ width: viewport.clientWidth, height: viewport.clientHeight }),
+        goHome: () => {
+            hasInteracted = false;
+            goHome(true);
+        },
+        focusNode: (slug) => focusNode(slug),
         setView: (next, animate = false) => {
             hasInteracted = true;
             view = { ...next };

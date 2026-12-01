@@ -1,6 +1,7 @@
 import { initAreaNavigation } from './area-navigation';
 import { focusWindow, forgetPinnedWindow, initAreaWindow, pinnedWindows } from './area-window';
 import { initCanvas } from './canvas';
+import { initSiteMap } from './site-map';
 import nightWires from './themes/night-wires';
 
 /**
@@ -24,45 +25,6 @@ const initWindow = (root, signal, canvas) => {
     if (canvas) {
         initAreaWindow(root, canvas, signal);
     }
-
-    root.querySelectorAll('[data-graph]').forEach((container) => {
-        let data;
-
-        try {
-            data = JSON.parse(container.dataset.graph);
-        } catch {
-            return;
-        }
-
-        const draw = () => theme.drawGraph(container, data);
-        const observer = new ResizeObserver(draw);
-
-        observer.observe(container);
-        signal.addEventListener('abort', () => observer.disconnect());
-        document.fonts?.ready.then(draw);
-    });
-
-    /**
-     * The graph window's enlarge button: grows it over the page, Escape shrinks it.
-     */
-    root.querySelectorAll('[data-graph-window]').forEach((win) => {
-        const button = win.querySelector('[data-graph-maximize]');
-        const toggle = (open) => {
-            win.classList.toggle('is-max', open);
-            button.setAttribute('aria-pressed', String(open));
-            button.setAttribute('aria-label', open ? 'Shrink site graph' : 'Enlarge site graph');
-        };
-
-        button.addEventListener('click', () => toggle(!win.classList.contains('is-max')));
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && inUse() && win.classList.contains('is-max')) {
-                // Escape shrinks the graph only; it must not also close a song window.
-                event.stopImmediatePropagation();
-                toggle(false);
-                button.focus();
-            }
-        }, { signal });
-    });
 
     /**
      * song.window and post.detail: focus their close link, Escape closes them.
@@ -221,9 +183,10 @@ const stopWindow = (win) => {
  * once, without the canvas ever reloading.
  */
 const viewport = document.querySelector('[data-canvas]');
+let navigation = null;
 
 if (viewport) {
-    const navigation = initAreaNavigation(viewport, { startWindow, stopWindow, forgetWindow: forgetPinnedWindow, focusWindow });
+    navigation = initAreaNavigation(viewport, { startWindow, stopWindow, forgetWindow: forgetPinnedWindow });
 
     canvas = initCanvas(viewport, theme, { open: navigation.open, windows: pinnedWindows });
     navigation.attach(canvas);
@@ -232,3 +195,9 @@ if (viewport) {
 
 document.querySelectorAll('[data-area-window]').forEach(startWindow);
 canvas?.redraw();
+
+const siteMap = document.querySelector('[data-site-map]');
+
+if (siteMap && canvas) {
+    initSiteMap(siteMap, { canvas, navigation, windows: pinnedWindows, focusWindow });
+}

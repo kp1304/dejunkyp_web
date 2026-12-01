@@ -43,7 +43,7 @@ class VaultControllerTest extends TestCase
         $this->get('/about')
             ->assertOk()
             ->assertSee('data-canvas', false)
-            ->assertSee('class="nw-dock nw-chrome--behind"', false)
+            ->assertSee('data-site-map=', false)
             ->assertSee('view-transition-name: area-music', false)
             ->assertSee('class="nw-note nw-note--tangle is-open"', false);
     }
