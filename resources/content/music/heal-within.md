@@ -1,11 +1,11 @@
 ---
 title: Heal Within
 artist: Auvic
-pulls me in: 
-carried by: 
-energy: 
-mood: 
-feel: 
+pulls me in: vibe
+carried by: instrument
+energy: medium
+mood: bright
+feel: complex
 link: https://music.youtube.com/search?q=Auvic%20Heal%20Within
 ---
 
