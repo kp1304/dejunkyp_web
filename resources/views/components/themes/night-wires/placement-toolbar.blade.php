@@ -1,4 +1,4 @@
-{{-- Edit mode for Awesome links (local only): drag a treasure or a coin to pin it, then save. treasure-hoard.js runs it. --}}
+{{-- Edit mode for Awesome links (only with CONTENT_EDITING=true): drag a treasure or a coin to pin it, then save. treasure-hoard.js runs it. --}}
 <section class="nw-placer" data-placer data-save-url="{{ route('links.placement.update') }}" data-csrf="{{ csrf_token() }}" aria-labelledby="nw-placer-title">
     <header class="nw-placer__bar">
         <h2 class="nw-placer__title" id="nw-placer-title">links.edit</h2>

@@ -10,7 +10,7 @@ use Illuminate\Foundation\Http\FormRequest;
 class SaveLinkPlacementRequest extends FormRequest
 {
     /**
-     * Only reachable locally (EnsureLocalEnvironment), so anyone there may save.
+     * Only reachable where editing is on (EnsureContentEditingEnabled), so anyone there may save.
      */
     public function authorize(): bool
     {

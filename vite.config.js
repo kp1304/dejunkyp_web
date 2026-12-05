@@ -5,7 +5,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig(({ mode }) => {
     // The address other devices (and this PC) load dev assets from, e.g. a ZeroTier IP.
-    const devHost = loadEnv(mode, process.cwd(), '').VITE_DEV_HOST || 'localhost';
+    const env = loadEnv(mode, process.cwd(), '');
+    const devHost = env.VITE_DEV_HOST || 'localhost';
+    // Where the dev server listens: only this machine unless .env opens it up (0.0.0.0 for WSL or a LAN).
+    const listen = env.VITE_DEV_LISTEN || 'localhost';
 
     return {
         plugins: [
@@ -28,7 +31,7 @@ export default defineConfig(({ mode }) => {
             tailwindcss(),
         ],
         server: {
-            host: '0.0.0.0',
+            host: listen,
             port: 5173,
             strictPort: true,
             hmr: { host: devHost },

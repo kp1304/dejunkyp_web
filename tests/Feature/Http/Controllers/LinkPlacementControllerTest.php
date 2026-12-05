@@ -30,32 +30,38 @@ class LinkPlacementControllerTest extends TestCase
     }
 
     /**
-     * Act as the local app: the edit routes exist, and (as outside tests) saving needs the CSRF token.
+     * Turn editing on, outside the testing environment so (as for real) saving needs the CSRF token.
      */
-    private function runLocally(): void
+    private function enableEditing(): void
     {
+        config(['content.editing' => true]);
         $this->app['env'] = 'local';
         $this->withSession(['_token' => 'test-token'])->withHeader('X-CSRF-TOKEN', 'test-token');
     }
 
-    public function test_edit_page_is_not_found_outside_local(): void
+    public function test_edit_page_is_not_found_while_editing_is_off_even_with_app_env_local(): void
     {
+        $this->app['env'] = 'local';
+
         $response = $this->get(route('links.placement.edit'));
 
         $response->assertNotFound();
     }
 
-    public function test_saving_is_not_found_outside_local(): void
+    public function test_saving_is_not_found_while_editing_is_off(): void
     {
+        $this->app['env'] = 'local';
+        $this->withSession(['_token' => 'test-token'])->withHeader('X-CSRF-TOKEN', 'test-token');
+
         $response = $this->putJson(route('links.placement.update'), ['treasures' => ['tools' => ['x' => 1, 'y' => 2]], 'stops' => []]);
 
         $response->assertNotFound();
         $this->assertFileDoesNotExist($this->content.'/links/_placement.json');
     }
 
-    public function test_edit_page_shows_the_canvas_in_edit_mode_locally(): void
+    public function test_edit_page_shows_the_canvas_in_edit_mode_while_editing_is_on(): void
     {
-        $this->runLocally();
+        $this->enableEditing();
 
         $response = $this->get(route('links.placement.edit'));
 
@@ -66,7 +72,7 @@ class LinkPlacementControllerTest extends TestCase
 
     public function test_saving_writes_the_pins_and_the_canvas_uses_them(): void
     {
-        $this->runLocally();
+        $this->enableEditing();
 
         $response = $this->putJson(route('links.placement.update'), [
             'treasures' => ['tools' => ['x' => 1200.4, 'y' => -300]],
@@ -88,7 +94,7 @@ class LinkPlacementControllerTest extends TestCase
 
     public function test_saving_with_no_pins_unpins_everything(): void
     {
-        $this->runLocally();
+        $this->enableEditing();
         File::put($this->content.'/links/_placement.json', '{"treasures":{"tools":{"x":1,"y":2}},"stops":{}}');
 
         $response = $this->putJson(route('links.placement.update'), ['treasures' => [], 'stops' => []]);
@@ -100,6 +106,7 @@ class LinkPlacementControllerTest extends TestCase
 
     public function test_rejects_saving_without_the_csrf_token(): void
     {
+        config(['content.editing' => true]);
         $this->app['env'] = 'local';
 
         $response = $this->putJson(route('links.placement.update'), ['treasures' => [], 'stops' => []]);
@@ -110,7 +117,7 @@ class LinkPlacementControllerTest extends TestCase
 
     public function test_rejects_a_pin_for_a_link_that_does_not_exist(): void
     {
-        $this->runLocally();
+        $this->enableEditing();
 
         $response = $this->putJson(route('links.placement.update'), ['treasures' => [], 'stops' => ['nope' => ['x' => 1, 'y' => 2]]]);
 
@@ -121,7 +128,7 @@ class LinkPlacementControllerTest extends TestCase
 
     public function test_rejects_a_pin_without_numeric_coordinates(): void
     {
-        $this->runLocally();
+        $this->enableEditing();
 
         $response = $this->putJson(route('links.placement.update'), ['treasures' => ['tools' => ['x' => 'left', 'y' => 2]], 'stops' => []]);
 

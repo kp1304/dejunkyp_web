@@ -1002,7 +1002,7 @@
         margin-left: auto;
     }
 
-    /* links.edit (/edit/links, local only): pin treasures and coins by dragging them. */
+    /* links.edit (/edit/links, only with CONTENT_EDITING=true): pin treasures and coins by dragging them. */
     .nw-hoard.is-editing :is(.nw-loot, .nw-stop) {
         cursor: grab;
         touch-action: none;
