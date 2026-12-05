@@ -32,6 +32,8 @@ export default defineConfig(({ mode }) => {
             port: 5173,
             strictPort: true,
             hmr: { host: devHost },
+            // Let pages served from that address load the dev scripts too (Vite only allows localhost by default).
+            cors: { origin: new RegExp(`^https?://(localhost|127\\.0\\.0\\.1|${devHost.replaceAll('.', '\\.')})(:\\d+)?$`) },
             watch: {
                 ignored: ['**/storage/framework/views/**'],
             },
