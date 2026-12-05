@@ -18,6 +18,7 @@
         'coffer' => ['M10 36V24Q40 6 70 24V36H10ZM10 36H70V74H10Z', 'M10 36H70M35 42H45V54H35ZM24 15V36M56 15V36'],
     ];
     $kinds = $hoard['loot'] ?? array_keys($loot);
+    // Same order as the legend on the Awesome links note (canvas-world).
     $colors = $hoard['colors'] ?? ['#36bcf7'];
 @endphp
 

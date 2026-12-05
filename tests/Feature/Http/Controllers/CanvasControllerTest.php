@@ -48,6 +48,16 @@ class CanvasControllerTest extends TestCase
         $response->assertSee('data-sign', false);
     }
 
+    public function test_awesome_links_note_lists_every_treasure_in_order(): void
+    {
+        config(['content.path' => base_path('tests/Fixtures/content')]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSeeInOrder(['data-hoard-goto="tools"', 'data-hoard-goto="games"', 'data-hoard-goto="misc"'], false);
+    }
+
     public function test_link_text_is_escaped_on_the_canvas(): void
     {
         config(['content.path' => base_path('tests/Fixtures/content')]);

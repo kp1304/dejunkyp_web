@@ -802,6 +802,24 @@ export function initTreasureHoard(root, canvas, viewport) {
         sail(id, next.k);
     };
 
+    /**
+     * From the legend on the Awesome links note: fly to a treasure, show its trail, and
+     * moor the ship at the trail's start, ready to sail.
+     */
+    const goTo = (id) => {
+        const spot = layout.cats.find((c) => c.id === id);
+        const trail = trailOf(id);
+
+        if (!spot || !trail) {
+            return;
+        }
+
+        closeSign();
+        pick(id);
+        placeShip(trail.pts[0][0], trail.pts[0][1], trail.pts[Math.min(3, trail.pts.length - 1)][0] < trail.pts[0][0]);
+        canvas.setView(cameraOn(spot.x, spot.y, stopScale()), true);
+    };
+
     const start = () => {
         layout = plan();
         draw();
@@ -810,6 +828,14 @@ export function initTreasureHoard(root, canvas, viewport) {
 
         root.querySelectorAll('[data-stop]').forEach((stop) => {
             stop.addEventListener('click', () => sail(stop.dataset.trail, stopsOf(stop.dataset.trail).indexOf(stop)));
+        });
+
+        viewport.addEventListener('click', (event) => {
+            const legendItem = event.target.closest('[data-hoard-goto]');
+
+            if (legendItem) {
+                goTo(legendItem.dataset.hoardGoto);
+            }
         });
 
         svg.addEventListener('click', (event) => {

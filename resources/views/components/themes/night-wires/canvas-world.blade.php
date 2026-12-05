@@ -5,6 +5,7 @@
 
 @php
     $treasures = isset($nodes['links'], $settings['treasure']) ? $treasureLinks->categories() : [];
+    $hoardColors = $settings['hoard']['colors'] ?? ['#36bcf7'];
 @endphp
 
 <{{ $current ? 'div' : 'main' }} @class(['nw-viewport', 'nw-viewport--behind' => $current]) data-canvas tabindex="0" @if ($current) role="region" @endif aria-label="dejunkyp canvas. Drag or use the arrow keys to move, scroll, pinch or plus and minus to zoom.">
@@ -18,7 +19,23 @@
         @foreach ($settings['nodes'] as $slug => $layout)
             @isset($nodes[$slug])
                 {{-- The open area's note is hidden (its window is open) and gives its transition name to the window. --}}
-                <x-themes.night-wires.note :slug="$slug" :node="$nodes[$slug]" :layout="$layout" :open="$slug === $current" />
+                <x-themes.night-wires.note :slug="$slug" :node="$nodes[$slug]" :layout="$layout" :open="$slug === $current">
+                    @if ($slug === 'links' && $treasures)
+                        <x-slot:legend>
+                            <ul class="nw-note__legend" aria-label="Treasures">
+                                @foreach ($treasures as $index => $category)
+                                    <li>
+                                        <button type="button" class="nw-note__treasure" data-hoard-goto="{{ $category['slug'] }}" style="--loot: {{ $hoardColors[$index % count($hoardColors)] }};">
+                                            <span class="nw-note__treasure-dot" aria-hidden="true"></span>
+                                            {{ $category['name'] }}
+                                            <small>{{ count($category['links']) }}</small>
+                                        </button>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </x-slot:legend>
+                    @endif
+                </x-themes.night-wires.note>
             @endisset
         @endforeach
 
