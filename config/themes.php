@@ -32,10 +32,16 @@ return [
                 'music' => ['x' => -720, 'y' => 250, 'wire' => 'tangle', 'tilt' => 6, 'tape' => 'orange'],
                 'projects' => ['x' => 620, 'y' => -360, 'wire' => 'lan', 'port' => 1],
                 'blog' => ['x' => 620, 'y' => -70, 'wire' => 'lan', 'port' => 2],
-                'links' => ['x' => 560, 'y' => 330, 'wire' => 'treasure', 'tilt' => -3],
+                'links' => ['x' => 60, 'y' => 560, 'wire' => 'treasure', 'tilt' => -3],
             ],
             'switch' => ['x' => 300, 'y' => -80],
             'treasure' => ['x' => 470, 'y' => 368],
+            // Awesome links: the chest on the X spilled one treasure per category.
+            // Each category takes the next loot shape and colour, in this order.
+            'hoard' => [
+                'loot' => ['gem', 'barrel', 'crate', 'potion', 'urn', 'scroll', 'sack', 'pot', 'coffer'],
+                'colors' => ['#2fdc6b', '#b48cff', '#36bcf7', '#ff7a1a', '#ff6fae', '#ffd25a', '#7ee0d2', '#9fb0ff', '#e6e1ff'],
+            ],
             // How the theme draws each area's vault page. "notes" is the Obsidian
             // look; "database" shows the notes as rows in a database client;
             // "songmap" places songs on a circle by their five words.

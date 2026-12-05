@@ -34,6 +34,52 @@ class CanvasControllerTest extends TestCase
         $response->assertDontSee('href="'.url('/projects').'"', false);
     }
 
+    public function test_home_page_puts_a_treasure_per_category_and_a_stop_per_link_on_the_canvas(): void
+    {
+        config(['content.path' => base_path('tests/Fixtures/content')]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('data-loot="tools"', false);
+        $response->assertSee('data-loot="games"', false);
+        $response->assertSee('data-url="https://www.beta.example/page"', false);
+        $response->assertSee('aria-label="Tools, stop 2: Delta"', false);
+        $response->assertSee('data-sign', false);
+    }
+
+    public function test_link_text_is_escaped_on_the_canvas(): void
+    {
+        config(['content.path' => base_path('tests/Fixtures/content')]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('data-why="Beta &lt;b&gt;bold&lt;/b&gt; reason."', false);
+        $response->assertDontSee('Beta <b>bold</b>', false);
+    }
+
+    public function test_area_pages_keep_the_treasures_on_the_canvas_behind_their_window(): void
+    {
+        config(['content.path' => base_path('tests/Fixtures/content')]);
+
+        $response = $this->get(route('vault', ['area' => 'about']));
+
+        $response->assertOk();
+        $response->assertSee('data-loot="tools"', false);
+    }
+
+    public function test_home_page_has_no_treasures_without_links(): void
+    {
+        config(['content.path' => base_path('tests/Fixtures/missing')]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertDontSee('data-hoard', false);
+        $response->assertDontSee('data-sign', false);
+    }
+
     public function test_pc_and_switch_count_only_online_servers(): void
     {
         $this->instance(SiteContent::class, new class extends SiteContent

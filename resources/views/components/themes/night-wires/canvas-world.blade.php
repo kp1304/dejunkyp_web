@@ -1,6 +1,12 @@
 {{-- The live canvas: PC, switch, notes and wires. On the home page it is the page; behind a vault window it stays live, so dragging outside the window moves it. --}}
 @props(['nodes', 'servers', 'settings', 'current' => null])
 
+@inject('treasureLinks', 'App\Content\TreasureLinks')
+
+@php
+    $treasures = isset($nodes['links'], $settings['treasure']) ? $treasureLinks->categories() : [];
+@endphp
+
 <{{ $current ? 'div' : 'main' }} @class(['nw-viewport', 'nw-viewport--behind' => $current]) data-canvas tabindex="0" @if ($current) role="region" @endif aria-label="dejunkyp canvas. Drag or use the arrow keys to move, scroll, pinch or plus and minus to zoom.">
     <div class="nw-world" data-world>
         <svg class="nw-wires" data-wires aria-hidden="true"></svg>
@@ -19,5 +25,13 @@
         @isset($nodes['links'])
             <x-themes.night-wires.treasure-mark :position="$settings['treasure']" target="links" :label="$nodes['links']['title']" />
         @endisset
+
+        @if ($treasures)
+            <x-themes.night-wires.treasure-hoard :categories="$treasures" :chest="$settings['treasure']" :hoard="$settings['hoard'] ?? []" />
+        @endif
     </div>
+
+    @if ($treasures)
+        <x-themes.night-wires.treasure-sign />
+    @endif
 </{{ $current ? 'div' : 'main' }}>

@@ -2,6 +2,7 @@ import { initAreaNavigation } from './area-navigation';
 import { focusWindow, forgetPinnedWindow, initAreaWindow, pinnedWindows } from './area-window';
 import { initCanvas } from './canvas';
 import { initSiteMap } from './site-map';
+import { initTreasureHoard } from './treasure-hoard';
 import nightWires from './themes/night-wires';
 
 /**
@@ -191,6 +192,12 @@ if (viewport) {
     canvas = initCanvas(viewport, theme, { open: navigation.open, windows: pinnedWindows });
     navigation.attach(canvas);
     navigation.listen();
+}
+
+const hoard = viewport?.querySelector('[data-hoard]');
+
+if (hoard && canvas) {
+    initTreasureHoard(hoard, canvas, viewport);
 }
 
 document.querySelectorAll('[data-area-window]').forEach(startWindow);

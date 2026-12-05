@@ -435,6 +435,510 @@
         border-radius: 8px;
     }
 
+    /* Awesome links: the tipped chest, its treasures and their trails (treasure-hoard.js places them). */
+    .nw-hoard:not(.is-placed) :is(.nw-loot, .nw-stop, .nw-chest) {
+        visibility: hidden;
+    }
+
+    .nw-trails {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1px;
+        height: 1px;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    .nw-trail path {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .nw-trail__hit {
+        stroke: transparent;
+        stroke-width: 30;
+        pointer-events: stroke;
+        cursor: pointer;
+    }
+
+    .nw-trail:hover .nw-trail__hit {
+        stroke: rgb(255 210 90 / 0.18);
+    }
+
+    .nw-trail__line {
+        stroke: var(--loot);
+        stroke-width: 6;
+        stroke-dasharray: 4 14;
+        transition: opacity 0.25s ease;
+    }
+
+    .nw-hoard.has-pick .nw-trail:not(.is-picked) .nw-trail__line {
+        stroke: var(--color-dj-mist);
+        stroke-width: 4;
+        stroke-dasharray: 3 14;
+        opacity: 0.35;
+    }
+
+    .nw-trails__wake {
+        fill: none;
+        stroke: var(--color-dj-text);
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.75;
+    }
+
+    .nw-trails__mark {
+        opacity: 0.9;
+        transition: opacity 0.25s ease;
+    }
+
+    .nw-hoard.has-pick .nw-trails__mark:not(.is-picked) {
+        opacity: 0.3;
+    }
+
+    .nw-chest {
+        position: absolute;
+        z-index: 1;
+        width: 165px;
+        height: 146px;
+        margin: -80px 0 0 -82px;
+        pointer-events: none;
+        transform: rotate(28deg);
+    }
+
+    .nw-chest svg {
+        overflow: visible;
+    }
+
+    .nw-chest__lid {
+        transform-box: fill-box;
+        transform-origin: 0% 100%;
+        transform: rotate(-38deg);
+    }
+
+    /* One treasure per category. Its name tag hangs on the side the planner found room on. */
+    .nw-loot {
+        position: absolute;
+        z-index: 3;
+        display: flex;
+        flex-direction: row-reverse;
+        align-items: center;
+        gap: 2px;
+        height: 80px;
+        margin: -40px 0 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--color-dj-ink);
+        font-family: var(--font-hand);
+        text-align: left;
+        cursor: pointer;
+        transform: translateX(calc(-100% + 40px));
+    }
+
+    .nw-loot.is-tag-right {
+        flex-direction: row;
+        transform: translateX(-40px);
+    }
+
+    .nw-loot.is-tag-below {
+        flex-direction: column;
+        gap: 0;
+        height: auto;
+        margin-top: -40px;
+        transform: translateX(-50%);
+    }
+
+    .nw-loot__icon {
+        flex: none;
+        width: 80px;
+        height: 80px;
+        overflow: visible;
+        filter: drop-shadow(4px 4px 0 #000);
+        transform: rotate(var(--tilt, 0deg));
+        transition: transform 0.15s ease;
+    }
+
+    .nw-loot__glow {
+        fill: #ffd25a;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+    }
+
+    .nw-loot__body {
+        fill: var(--loot);
+        stroke: #000;
+        stroke-width: 3;
+        stroke-linejoin: round;
+    }
+
+    .nw-loot__detail {
+        fill: none;
+        stroke: #000;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.75;
+    }
+
+    .nw-loot:hover .nw-loot__icon {
+        transform: translateY(-5px) rotate(calc(var(--tilt, 0deg) - 8deg));
+    }
+
+    .nw-loot.is-picked .nw-loot__icon {
+        transform: scale(1.14) rotate(var(--tilt, 0deg));
+    }
+
+    .nw-loot.is-picked .nw-loot__glow {
+        opacity: 0.35;
+    }
+
+    .nw-loot__string {
+        flex: none;
+        width: 8px;
+        height: 3px;
+        background: #000;
+    }
+
+    .nw-loot.is-tag-below .nw-loot__string {
+        width: 3px;
+        height: 8px;
+    }
+
+    .nw-loot__tag {
+        position: relative;
+        padding: 3px 20px 4px 12px;
+        border: 3px solid #000;
+        border-radius: 14px 5px 5px 14px;
+        background: var(--color-dj-text);
+        box-shadow: 4px 4px 0 #000;
+        transition: background 0.15s ease;
+    }
+
+    .nw-loot__tag::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        width: 6px;
+        height: 6px;
+        margin-top: -5px;
+        border: 2px solid #000;
+        border-radius: 50%;
+        background: var(--color-dj-night);
+    }
+
+    .nw-loot.is-tag-right .nw-loot__tag {
+        padding: 3px 12px 4px 20px;
+        border-radius: 5px 14px 14px 5px;
+    }
+
+    .nw-loot.is-tag-right .nw-loot__tag::before {
+        right: auto;
+        left: 6px;
+    }
+
+    .nw-loot.is-tag-below .nw-loot__tag {
+        padding: 3px 12px 4px;
+        border-radius: 12px;
+    }
+
+    .nw-loot.is-tag-below .nw-loot__tag::before {
+        display: none;
+    }
+
+    .nw-loot__tag b {
+        display: block;
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.05;
+        white-space: nowrap;
+    }
+
+    .nw-loot__tag small {
+        display: block;
+        color: #3c3456;
+        font: 19px/1 var(--font-screen);
+    }
+
+    .nw-loot:hover .nw-loot__tag {
+        background: #ffd25a;
+    }
+
+    .nw-loot.is-picked .nw-loot__tag {
+        background: var(--color-dj-orange);
+    }
+
+    .nw-loot:focus-visible {
+        outline: none;
+    }
+
+    .nw-loot:focus-visible .nw-loot__tag {
+        outline: 4px solid var(--color-dj-blue);
+        outline-offset: 3px;
+    }
+
+    /* A stop on a trail: a numbered coin and a flag with the link's name. */
+    .nw-stop {
+        position: absolute;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: -22px 0 0 -22px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--color-dj-ink);
+        cursor: pointer;
+        transition: opacity 0.25s ease;
+    }
+
+    .nw-stop.is-flag-left {
+        flex-direction: row-reverse;
+        margin-left: 22px;
+        transform: translateX(-100%);
+    }
+
+    .nw-stop:is(.is-flag-up, .is-flag-down) .nw-stop__flag {
+        position: absolute;
+        left: 22px;
+        transform: translateX(-50%);
+    }
+
+    .nw-stop.is-flag-up .nw-stop__flag {
+        bottom: 52px;
+    }
+
+    .nw-stop.is-flag-down .nw-stop__flag {
+        top: 52px;
+    }
+
+    .nw-stop__coin {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        box-sizing: border-box;
+        border: 3px solid #000;
+        border-radius: 50%;
+        background: var(--loot);
+        box-shadow: 3px 3px 0 #000;
+        font: 22px var(--font-screen);
+        transition: scale 0.2s ease;
+    }
+
+    .nw-stop__flag {
+        padding: 1px 9px;
+        border: 2px solid #000;
+        border-radius: 7px;
+        background: var(--color-dj-text);
+        box-shadow: 3px 3px 0 #000;
+        font: 20px var(--font-screen);
+        white-space: nowrap;
+    }
+
+    .nw-stop:hover .nw-stop__flag,
+    .nw-stop.is-here .nw-stop__flag {
+        background: var(--color-dj-orange);
+    }
+
+    .nw-stop.is-here .nw-stop__coin {
+        scale: 1.2;
+    }
+
+    .nw-stop:focus-visible {
+        outline: none;
+    }
+
+    .nw-stop:focus-visible .nw-stop__coin {
+        outline: 3px solid var(--color-dj-blue);
+        outline-offset: 3px;
+    }
+
+    .nw-hoard.has-pick .nw-stop:not(.is-picked) {
+        opacity: 0.4;
+    }
+
+    .nw-hoard.has-pick .nw-stop:not(.is-picked) .nw-stop__flag {
+        visibility: hidden;
+    }
+
+    /* The ship that sails a trail to the next stop. */
+    .nw-ship {
+        position: absolute;
+        z-index: 4;
+        width: 92px;
+        height: 80px;
+        margin: -84px 0 0 -46px;
+        pointer-events: none;
+        animation: nw-ship-in 0.35s ease-out;
+    }
+
+    .nw-ship svg {
+        overflow: visible;
+    }
+
+    .nw-ship.is-flipped svg {
+        transform: scaleX(-1);
+    }
+
+    .nw-ship__flag {
+        fill: var(--loot, var(--color-dj-orange));
+    }
+
+    .nw-ship__bob {
+        transform-box: fill-box;
+        transform-origin: 50% 90%;
+        animation: nw-ship-bob 0.8s ease-in-out infinite alternate;
+    }
+
+    /* The sign for the stop you're at. */
+    .nw-sign {
+        position: absolute;
+        z-index: 5;
+        right: 24px;
+        bottom: 24px;
+        width: min(360px, calc(100% - 48px));
+        overflow: hidden;
+        border: 2px solid #000;
+        border-radius: 12px;
+        background: #0c1838;
+        box-shadow: 6px 6px 0 #000;
+        cursor: auto;
+        user-select: text;
+    }
+
+    .nw-sign[hidden] {
+        display: none;
+    }
+
+    .nw-sign__bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 4px 3px 12px;
+        border-bottom: 2px solid #000;
+        background: var(--color-dj-purple);
+    }
+
+    .nw-sign__dot {
+        width: 10px;
+        height: 10px;
+        border: 1.5px solid #000;
+        border-radius: 50%;
+        background: var(--loot);
+    }
+
+    .nw-sign__where {
+        flex: 1;
+        font: 18px var(--font-screen);
+    }
+
+    .nw-sign__close,
+    .nw-sign__sail button {
+        min-width: 44px;
+        min-height: 36px;
+        border: 2px solid #000;
+        border-radius: 8px;
+        background: #0f1d44;
+        color: var(--color-dj-text);
+        font: 20px var(--font-screen);
+        cursor: pointer;
+    }
+
+    .nw-sign__close {
+        min-height: 32px;
+        border-color: transparent;
+        background: none;
+        font-size: 26px;
+    }
+
+    .nw-sign__close:hover,
+    .nw-sign__sail button:hover {
+        background: var(--color-dj-purple);
+    }
+
+    .nw-sign__close:focus-visible,
+    .nw-sign__sail button:focus-visible,
+    .nw-sign__go:focus-visible {
+        outline: 3px solid var(--color-dj-blue);
+        outline-offset: 2px;
+    }
+
+    .nw-sign__body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 16px 16px;
+    }
+
+    .nw-sign__heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .nw-sign__title {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.05;
+    }
+
+    .nw-sign__helped {
+        padding: 0 7px;
+        border: 1.5px solid #000;
+        border-radius: 999px;
+        background: var(--color-dj-green);
+        color: var(--color-dj-ink);
+        font: 15px var(--font-screen);
+    }
+
+    .nw-sign__why {
+        margin: 0;
+        color: #d6def4;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .nw-sign__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+    }
+
+    .nw-sign__go {
+        padding: 6px 14px;
+        border: 2px solid #000;
+        border-radius: 8px;
+        background: var(--color-dj-blue);
+        box-shadow: 3px 3px 0 #000;
+        color: var(--color-dj-ink);
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .nw-sign__go:hover {
+        background: var(--color-dj-text);
+    }
+
+    .nw-sign__host {
+        color: var(--color-dj-mist);
+        font: 15px var(--font-screen);
+    }
+
+    .nw-sign__sail {
+        display: flex;
+        gap: 6px;
+        margin-left: auto;
+    }
+
     /* site.graph: the map you get around with (site-map.js places and draws it). */
     .nw-map {
         position: fixed;
@@ -822,6 +1326,14 @@
         body.nv-page {
             padding-bottom: 64px;
         }
+
+        /* The sign sits above the site.graph bar, full width. */
+        .nw-sign {
+            right: 12px;
+            bottom: calc(72px + env(safe-area-inset-bottom));
+            left: 12px;
+            width: auto;
+        }
     }
 
     @media (max-width: 640px) {
@@ -836,6 +1348,23 @@
             animation: none !important;
             transition: none !important;
         }
+    }
+}
+
+@keyframes nw-ship-in {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.6);
+    }
+}
+
+@keyframes nw-ship-bob {
+    from {
+        transform: translateY(-2px) rotate(-4deg);
+    }
+
+    to {
+        transform: translateY(3px) rotate(4deg);
     }
 }
 

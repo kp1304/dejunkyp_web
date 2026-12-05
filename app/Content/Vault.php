@@ -144,6 +144,16 @@ class Vault
     }
 
     /**
+     * The "key: value" properties at the top of a Markdown file.
+     *
+     * @return array<string, string>
+     */
+    public function frontmatter(string $raw): array
+    {
+        return $this->splitFrontmatter($raw)[0];
+    }
+
+    /**
      * "dejunkyp.com", "Dejunkyp com" and "dejunkyp-com" all name the same note.
      */
     private function linkKey(string $name): string
