@@ -1002,6 +1002,120 @@
         margin-left: auto;
     }
 
+    /* links.edit (/edit/links, local only): pin treasures and coins by dragging them. */
+    .nw-hoard.is-editing :is(.nw-loot, .nw-stop) {
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .nw-hoard.is-editing :is(.nw-loot, .nw-stop).is-dragging {
+        z-index: 6;
+        cursor: grabbing;
+        opacity: 0.85;
+    }
+
+    .nw-loot.is-pinned .nw-loot__icon,
+    .nw-stop.is-pinned .nw-stop__coin {
+        outline: 3px dashed #ffd25a;
+        outline-offset: 4px;
+        border-radius: 50%;
+    }
+
+    .nw-loot.is-selected .nw-loot__tag,
+    .nw-stop.is-selected .nw-stop__flag {
+        background: var(--color-dj-blue);
+    }
+
+    .nw-placer {
+        position: fixed;
+        z-index: 1001;
+        top: 16px;
+        right: 16px;
+        width: min(360px, calc(100vw - 32px));
+        overflow: hidden;
+        border: 2px solid #000;
+        border-radius: 12px;
+        background: #0c1838;
+        box-shadow: 6px 6px 0 #000;
+    }
+
+    .nw-placer__bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 12px;
+        border-bottom: 2px solid #000;
+        background: var(--color-dj-orange);
+        color: var(--color-dj-ink);
+    }
+
+    .nw-placer__title {
+        margin: 0;
+        font: 22px var(--font-screen);
+    }
+
+    .nw-placer__status {
+        margin-left: auto;
+        font: 17px var(--font-screen);
+    }
+
+    .nw-placer__body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 14px 14px;
+    }
+
+    .nw-placer__hint {
+        margin: 0;
+        color: #d6def4;
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    .nw-placer__picked {
+        margin: 0;
+        font: 19px var(--font-screen);
+    }
+
+    .nw-placer__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .nw-placer__actions button {
+        min-height: 36px;
+        padding: 2px 12px;
+        border: 2px solid #000;
+        border-radius: 8px;
+        background: #0f1d44;
+        color: var(--color-dj-text);
+        font: 18px var(--font-screen);
+        cursor: pointer;
+    }
+
+    .nw-placer__actions button:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    .nw-placer__actions .nw-placer__save:not(:disabled) {
+        background: var(--color-dj-green);
+        color: var(--color-dj-ink);
+    }
+
+    .nw-placer__actions a {
+        margin-left: auto;
+        color: var(--color-dj-blue);
+    }
+
+    .nw-placer__actions :is(button, a):focus-visible {
+        outline: 3px solid var(--color-dj-blue);
+        outline-offset: 2px;
+    }
+
     /* site.graph: the map you get around with (site-map.js places and draws it). */
     .nw-map {
         position: fixed;

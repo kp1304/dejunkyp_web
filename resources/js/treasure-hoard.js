@@ -59,7 +59,10 @@ const inBox = (x, y, b, pad) => x > b.x1 - pad && x < b.x2 + pad && y > b.y1 - p
  * (ones that came out badly last time).
  *
  * @param {{ chest: {x: number, y: number}, items: Array<{x1: number, y1: number, x2: number, y2: number}>, bounds: {x1: number, y1: number, x2: number, y2: number},
- *           cats: Array<{id: string, tagWidth: number, stops: Array<{flagWidth: number}>}> }} input
+ *           cats: Array<{id: string, tagWidth: number, pin: ?{x: number, y: number}, stops: Array<{flagWidth: number, pin: ?{x: number, y: number}}>}> }} input
+ *
+ * A `pin` is a spot set by hand on /edit/links: that treasure or stop sits exactly there and its
+ * trail is walked through it. Everything else is placed around the pins.
  */
 function planOnce(input, firsts) {
     const { chest, bounds: B } = input;
@@ -84,7 +87,19 @@ function planOnce(input, firsts) {
 
     // The treasures fell out in a tight heap beside the chest, in no order, each tilted.
     const spill = seeded('spill');
-    const spots = input.cats.map((c) => {
+    const tagSides = (x, y, tw) => [
+        ['left', box(x - 52 - tw, y - 26, x - 52, y + 26)],
+        ['right', box(x + 52, y - 26, x + 52 + tw, y + 26)],
+        ['below', box(x - tw / 2, y + 48, x + tw / 2, y + 100)],
+    ];
+    const pinTreasure = (c) => {
+        const { x, y } = c.pin;
+        const sides = tagSides(x, y, c.tagWidth);
+        const side = sides.find(([, b]) => !boxHitsBoxes(b, 12)) ?? sides[0];
+
+        return { x, y, tagSide: side[0], tag: side[1], icon: box(x - 40, y - 40, x + 40, y + 40) };
+    };
+    const spillTreasure = (c) => {
         const tw = c.tagWidth;
         let placed = null;
 
@@ -99,11 +114,7 @@ function planOnce(input, firsts) {
                     continue;
                 }
 
-                const sides = [
-                    ['left', box(x - 52 - tw, y - 26, x - 52, y + 26)],
-                    ['right', box(x + 52, y - 26, x + 52 + tw, y + 26)],
-                    ['below', box(x - tw / 2, y + 48, x + tw / 2, y + 100)],
-                ];
+                const sides = tagSides(x, y, tw);
 
                 if (spill() < 0.5) {
                     sides.push(sides.shift());
@@ -118,12 +129,34 @@ function planOnce(input, firsts) {
         }
 
         // Nowhere free nearby: sit it past the heap anyway.
-        placed ??= { x: cx + 300, y: cy + 300, tagSide: 'right', tag: box(cx + 352, cy + 274, cx + 352 + tw, cy + 326), icon: box(cx + 260, cy + 260, cx + 340, cy + 340) };
+        return placed ?? { x: cx + 300, y: cy + 300, tagSide: 'right', tag: box(cx + 352, cy + 274, cx + 352 + tw, cy + 326), icon: box(cx + 260, cy + 260, cx + 340, cy + 340) };
+    };
+    const settle = (placed) => {
         addBox(placed.icon);
         addBox(placed.tag);
         placed.tilt = Math.round((spill() - 0.5) * 40);
 
         return placed;
+    };
+
+    // Pinned treasures and stops first, so everything placed for you keeps clear of them.
+    const spots = [];
+    input.cats.forEach((c, n) => {
+        if (c.pin) {
+            spots[n] = settle(pinTreasure(c));
+        }
+    });
+    input.cats.forEach((c) => {
+        c.stops.forEach((st) => {
+            if (st.pin) {
+                addBox({ ...box(st.pin.x - 26, st.pin.y - 26, st.pin.x + 26, st.pin.y + 26), own: c.id, pinned: true });
+            }
+        });
+    });
+    input.cats.forEach((c, n) => {
+        if (!c.pin) {
+            spots[n] = settle(spillTreasure(c));
+        }
     });
 
     const heap = spots.reduce((m, s) => ({ x: m.x + s.x / spots.length, y: m.y + s.y / spots.length }), { x: 0, y: 0 });
@@ -192,7 +225,7 @@ function planOnce(input, firsts) {
                     return true;
                 }
 
-                return boxes.some((b) => (strict || b !== exempt) && inBox(x, y, b, PAD));
+                return boxes.some((b) => (strict || b !== exempt) && !(b.pinned && b.own === c.id) && inBox(x, y, b, PAD));
             };
             const clearOfOwn = (b, near) => {
                 const here = along[along.length - 1];
@@ -268,6 +301,8 @@ function planOnce(input, firsts) {
 
                 return true;
             };
+            // force: put it here whatever is in the way. 'pin': the coin stays here (set by hand),
+            // but its flag still looks for a free side before giving up and taking the first.
             const placeStop = (stop, k2, force = false) => {
                 const p = pts[pts.length - 1];
                 const w = stop.flagWidth;
@@ -290,6 +325,10 @@ function planOnce(input, firsts) {
 
                 for (const side of order) {
                     const f = sides[side];
+
+                    if (force === 'pin' && !fits(f, 12)) {
+                        continue;
+                    }
 
                     if (!force) {
                         if (!fits(f, 45)) {
@@ -326,6 +365,7 @@ function planOnce(input, firsts) {
 
                 return false;
             };
+            const placePinned = (stop, k2) => placeStop(stop, k2, 'pin') || placeStop(stop, k2, true);
             const walk = (target, steps) => {
                 const last = pts[pts.length - 1];
 
@@ -364,7 +404,20 @@ function planOnce(input, firsts) {
                 }
             };
 
-            let target = aim(pts[0], 160, 380);
+            // A pinned stop is the next leg's target itself; the trail walks there and, if it
+            // can't find its way in time, goes the last bit straight.
+            const pinOf = (n) => c.stops[n]?.pin ?? null;
+            const straightTo = (pin) => {
+                const last = pts[pts.length - 1];
+                const steps = Math.ceil(Math.hypot(pin.x - last[0], pin.y - last[1]) / STEP);
+
+                for (let s = 1; s <= steps; s++) {
+                    push([last[0] + ((pin.x - last[0]) * s) / steps, last[1] + ((pin.y - last[1]) * s) / steps]);
+                }
+            };
+            const nextTarget = (from, n, gapMin, gapSpread) => (pinOf(n) ? [pinOf(n).x, pinOf(n).y] : aim(from, gapMin, gapSpread));
+
+            let target = nextTarget(pts[0], 0, 160, 380);
             let placedCount = 0;
             let misses = 0;
             legGap = Math.hypot(target[0] - pts[0][0], target[1] - pts[0][1]);
@@ -373,13 +426,29 @@ function planOnce(input, firsts) {
                 const last = pts[pts.length - 1];
                 const near = Math.hypot(target[0] - last[0], target[1] - last[1]);
                 const late = along[along.length - 1] - legFrom > legGap * 3 + 400;
+                const pin = pinOf(placedCount);
+
+                if (pin) {
+                    if (near < STEP * 1.5 || late) {
+                        straightTo(pin);
+                        placePinned(c.stops[placedCount], placedCount);
+                        placedCount++;
+                        target = nextTarget(pts[pts.length - 1], placedCount, 260, 460);
+                        legFrom = along[along.length - 1];
+                        legGap = Math.max(80, Math.hypot(target[0] - pin.x, target[1] - pin.y));
+                    } else {
+                        walk(target, near < 260 ? 1 : 3 + Math.floor(rand() * 5));
+                    }
+
+                    continue;
+                }
 
                 // Close to the stop's coordinate, drop the coin at the first clear spot; at it (or
                 // after a long leg) with no room, wander on further and try again.
                 if ((near < 200 || late) && pts.length - floor > 3 && placeStop(c.stops[placedCount], placedCount)) {
                     placedCount++;
                     misses = 0;
-                    target = aim(last, 260, 460);
+                    target = nextTarget(last, placedCount, 260, 460);
                     legFrom = along[along.length - 1];
                     legGap = Math.max(80, Math.hypot(target[0] - last[0], target[1] - last[1]));
                     continue;
@@ -400,6 +469,13 @@ function planOnce(input, firsts) {
 
             // A stop that found no room still gets a spot: at the end of the trail.
             while (placedCount < c.stops.length) {
+                if (pinOf(placedCount)) {
+                    straightTo(pinOf(placedCount));
+                    placePinned(c.stops[placedCount], placedCount);
+                    placedCount++;
+                    continue;
+                }
+
                 const endD = along[along.length - 1];
                 target = aim(pts[pts.length - 1], 200, 0);
 
@@ -538,6 +614,14 @@ export function initTreasureHoard(root, canvas, viewport) {
     let voyage = null;
     let followCamera = true;
 
+    // Pins set by hand on /edit/links (saved in links/_placement.json).
+    const editing = root.hasAttribute('data-editing');
+    const pinFrom = (element) => (element.dataset.pinX === undefined ? null : { x: Number(element.dataset.pinX), y: Number(element.dataset.pinY) });
+    const pins = {
+        treasures: Object.fromEntries(treasures.filter(pinFrom).map((loot) => [loot.dataset.loot, pinFrom(loot)])),
+        stops: Object.fromEntries([...root.querySelectorAll('[data-stop]')].filter(pinFrom).map((stop) => [stop.dataset.link, pinFrom(stop)])),
+    };
+
     const boxOf = (element) => ({
         x1: element.offsetLeft,
         y1: element.offsetTop,
@@ -562,7 +646,11 @@ export function initTreasureHoard(root, canvas, viewport) {
             cats: treasures.map((loot) => ({
                 id: loot.dataset.loot,
                 tagWidth: loot.querySelector('.nw-loot__tag').offsetWidth,
-                stops: stopsOf(loot.dataset.loot).map((stop) => ({ flagWidth: stop.querySelector('.nw-stop__flag').offsetWidth })),
+                pin: pins.treasures[loot.dataset.loot] ?? null,
+                stops: stopsOf(loot.dataset.loot).map((stop) => ({
+                    flagWidth: stop.querySelector('.nw-stop__flag').offsetWidth,
+                    pin: pins.stops[stop.dataset.link] ?? null,
+                })),
             })),
         });
     };
@@ -587,13 +675,16 @@ export function initTreasureHoard(root, canvas, viewport) {
             loot.style.setProperty('--tilt', `${spot.tilt}deg`);
             loot.classList.toggle('is-tag-right', spot.tagSide === 'right');
             loot.classList.toggle('is-tag-below', spot.tagSide === 'below');
+            loot.classList.toggle('is-pinned', Boolean(pins.treasures[loot.dataset.loot]));
         });
 
         layout.stops.forEach((spot) => {
             const stop = stopsOf(spot.cat)[spot.k];
             stop.style.left = `${spot.x}px`;
             stop.style.top = `${spot.y}px`;
+            stop.classList.remove('is-flag-left', 'is-flag-right', 'is-flag-up', 'is-flag-down');
             stop.classList.add(`is-flag-${spot.side}`);
+            stop.classList.toggle('is-pinned', Boolean(pins.stops[stop.dataset.link]));
         });
 
         root.classList.add('is-placed');
@@ -820,9 +911,174 @@ export function initTreasureHoard(root, canvas, viewport) {
         canvas.setView(cameraOn(spot.x, spot.y, stopScale()), true);
     };
 
+    /**
+     * /edit/links: drag a treasure or a coin to pin it, arrow keys nudge the picked one,
+     * then save. Every change re-plans the trails through the pins.
+     */
+    const startEditing = () => {
+        const placer = document.querySelector('[data-placer]');
+        const status = placer.querySelector('[data-placer-status]');
+        const pickedText = placer.querySelector('[data-placer-picked]');
+        const saveButton = placer.querySelector('[data-placer-save]');
+        const unpinButton = placer.querySelector('[data-placer-unpin]');
+        const items = [...root.querySelectorAll('[data-loot], [data-stop]')];
+        let selected = null;
+        let dirty = false;
+
+        const keyOf = (item) => (item.matches('[data-loot]') ? ['treasures', item.dataset.loot] : ['stops', item.dataset.link]);
+        const nameOf = (item) => (item.matches('[data-loot]') ? `${item.dataset.name} treasure` : item.querySelector('.nw-stop__flag').textContent);
+        // An item's style left/top is its centre point on the canvas (what a pin stores).
+        const spotOf = (item) => ({ x: parseFloat(item.style.left), y: parseFloat(item.style.top) });
+        const isPinned = (item) => {
+            const [group, slug] = keyOf(item);
+
+            return Boolean(pins[group][slug]);
+        };
+
+        const describe = () => {
+            unpinButton.disabled = !selected || !isPinned(selected);
+            pickedText.textContent = selected ? `Picked: ${nameOf(selected)}${isPinned(selected) ? ' (pinned)' : ''}` : 'Pick a treasure or a coin.';
+            saveButton.disabled = !dirty;
+            status.textContent = dirty ? 'Unsaved changes' : status.textContent;
+        };
+
+        const replan = () => {
+            layout = plan();
+            draw();
+            dirty = true;
+            describe();
+        };
+
+        const select = (item) => {
+            items.forEach((other) => other.classList.toggle('is-selected', other === item));
+            selected = item;
+            describe();
+        };
+
+        const pin = (item, x, y) => {
+            const [group, slug] = keyOf(item);
+            pins[group][slug] = { x: Math.round(x), y: Math.round(y) };
+            replan();
+        };
+
+        items.forEach((item) => {
+            let drag = null;
+
+            item.addEventListener('pointerdown', (event) => {
+                if (event.button !== 0) {
+                    return;
+                }
+
+                // Dragging an item moves it, not the canvas.
+                event.stopPropagation();
+                item.setPointerCapture(event.pointerId);
+                select(item);
+                drag = { x: event.clientX, y: event.clientY, left: spotOf(item).x, top: spotOf(item).y, moved: false };
+            });
+
+            item.addEventListener('pointermove', (event) => {
+                if (!drag) {
+                    return;
+                }
+
+                const scale = canvas.view().scale;
+                const dx = (event.clientX - drag.x) / scale;
+                const dy = (event.clientY - drag.y) / scale;
+
+                if (!drag.moved && Math.hypot(dx, dy) * scale < 4) {
+                    return;
+                }
+
+                drag.moved = true;
+                item.classList.add('is-dragging');
+                item.style.left = `${drag.left + dx}px`;
+                item.style.top = `${drag.top + dy}px`;
+            });
+
+            const drop = () => {
+                if (drag?.moved) {
+                    item.classList.remove('is-dragging');
+                    pin(item, spotOf(item).x, spotOf(item).y);
+                }
+
+                drag = null;
+            };
+
+            item.addEventListener('pointerup', drop);
+            item.addEventListener('pointercancel', drop);
+            item.addEventListener('focus', () => select(item));
+
+            item.addEventListener('keydown', (event) => {
+                const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+                if (!moves[event.key]) {
+                    return;
+                }
+
+                // The canvas would pan on arrow keys; here they nudge the picked item.
+                event.preventDefault();
+                event.stopPropagation();
+                const step = event.shiftKey ? 40 : 8;
+                pin(item, spotOf(item).x + moves[event.key][0] * step, spotOf(item).y + moves[event.key][1] * step);
+            });
+        });
+
+        unpinButton.addEventListener('click', () => {
+            const [group, slug] = keyOf(selected);
+            delete pins[group][slug];
+            replan();
+        });
+
+        placer.querySelector('[data-placer-unpin-all]').addEventListener('click', () => {
+            pins.treasures = {};
+            pins.stops = {};
+            replan();
+        });
+
+        saveButton.addEventListener('click', async () => {
+            saveButton.disabled = true;
+            status.textContent = 'Saving…';
+
+            try {
+                const response = await fetch(placer.dataset.saveUrl, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': placer.dataset.csrf },
+                    body: JSON.stringify(pins),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                dirty = false;
+                status.textContent = 'Saved to links/_placement.json';
+            } catch (error) {
+                status.textContent = `Not saved (${error.message}). Try again.`;
+            }
+
+            describe();
+        });
+
+        placer.addEventListener('pointerdown', (event) => event.stopPropagation());
+        placer.addEventListener('wheel', (event) => event.stopPropagation());
+        window.addEventListener('beforeunload', (event) => {
+            if (dirty) {
+                event.preventDefault();
+            }
+        });
+
+        describe();
+    };
+
     const start = () => {
         layout = plan();
         draw();
+
+        if (editing) {
+            startEditing();
+
+            return;
+        }
 
         treasures.forEach((loot) => loot.addEventListener('click', () => sail(loot.dataset.loot, 0)));
 
@@ -851,7 +1107,7 @@ export function initTreasureHoard(root, canvas, viewport) {
             const spot = event.target.closest('[data-loot], [data-stop]');
 
             if (spot && spot.matches(':focus-visible') && !voyage) {
-                canvas.setView(cameraOn(spot.offsetLeft, spot.offsetTop, Math.max(canvas.view().scale, 0.6)), true);
+                canvas.setView(cameraOn(parseFloat(spot.style.left), parseFloat(spot.style.top), Math.max(canvas.view().scale, 0.6)), true);
             }
         });
 

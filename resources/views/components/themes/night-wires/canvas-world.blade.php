@@ -1,7 +1,8 @@
 {{-- The live canvas: PC, switch, notes and wires. On the home page it is the page; behind a vault window it stays live, so dragging outside the window moves it. --}}
-@props(['nodes', 'servers', 'settings', 'current' => null])
+@props(['nodes', 'servers', 'settings', 'current' => null, 'editing' => false])
 
 @inject('treasureLinks', 'App\Content\TreasureLinks')
+@inject('treasurePlacement', 'App\Content\TreasurePlacement')
 
 @php
     $treasures = isset($nodes['links'], $settings['treasure']) ? $treasureLinks->categories() : [];
@@ -44,7 +45,7 @@
         @endisset
 
         @if ($treasures)
-            <x-themes.night-wires.treasure-hoard :categories="$treasures" :chest="$settings['treasure']" :hoard="$settings['hoard'] ?? []" />
+            <x-themes.night-wires.treasure-hoard :categories="$treasures" :chest="$settings['treasure']" :hoard="$settings['hoard'] ?? []" :pins="$treasurePlacement->all()" :editing="$editing" />
         @endif
     </div>
 

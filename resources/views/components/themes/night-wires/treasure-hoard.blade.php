@@ -3,7 +3,7 @@
     and each treasure's trail sweeps across the homepage past its links. treasure-hoard.js places everything and
     draws the trails; until then the pieces stay hidden. Clicking a trail, a treasure or a stop sails the ship there.
 --}}
-@props(['categories', 'chest', 'hoard'])
+@props(['categories', 'chest', 'hoard', 'pins' => ['treasures' => [], 'stops' => []], 'editing' => false])
 
 @php
     $loot = [
@@ -22,7 +22,7 @@
     $colors = $hoard['colors'] ?? ['#36bcf7'];
 @endphp
 
-<div class="nw-hoard" data-hoard data-chest-x="{{ $chest['x'] }}" data-chest-y="{{ $chest['y'] }}">
+<div @class(['nw-hoard', 'is-editing' => $editing]) data-hoard data-chest-x="{{ $chest['x'] }}" data-chest-y="{{ $chest['y'] }}" @if ($editing) data-editing @endif>
     <svg class="nw-trails" data-trails aria-hidden="true"></svg>
 
     <span class="nw-chest" style="left: {{ $chest['x'] }}px; top: {{ $chest['y'] }}px;" aria-hidden="true">
@@ -50,6 +50,7 @@
             class="nw-loot"
             data-loot="{{ $category['slug'] }}"
             data-name="{{ $category['name'] }}"
+            @isset($pins['treasures'][$category['slug']]) data-pin-x="{{ $pins['treasures'][$category['slug']]['x'] }}" data-pin-y="{{ $pins['treasures'][$category['slug']]['y'] }}" @endisset
             style="--loot: {{ $colors[$index % count($colors)] }};"
             aria-pressed="false"
             aria-label="{{ $category['name'] }} treasure, {{ $count }} {{ Str::plural('link', $count) }}. Sail its trail."
@@ -72,6 +73,8 @@
                 class="nw-stop"
                 data-stop
                 data-trail="{{ $category['slug'] }}"
+                data-link="{{ $link->slug }}"
+                @isset($pins['stops'][$link->slug]) data-pin-x="{{ $pins['stops'][$link->slug]['x'] }}" data-pin-y="{{ $pins['stops'][$link->slug]['y'] }}" @endisset
                 data-url="{{ $link->url }}"
                 data-host="{{ $link->host }}"
                 data-why="{{ $link->why }}"
