@@ -34,6 +34,7 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
         && !url.searchParams.has('theme')
         && (url.pathname === '/' || areas.has(areaOf(url)));
 
+    const viewportNote = (area) => canvas.querySelector(`[data-node="${CSS.escape(area)}"]`);
     const windowFor = (area) => document.querySelector(`[data-area-window="${CSS.escape(area)}"]`);
     const top = () => (stack.length > 0 ? windowFor(stack[stack.length - 1]) : null);
 
@@ -136,7 +137,9 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
 
     /**
      * On the desktop, the camera flies back to the note of the window closing
-     * while the window shrinks into that note, both at once; then it's gone.
+     * while the window turns back into that note, both at once: it shrinks,
+     * empties and becomes a blank sheet of the note's paper, tilt and shadow,
+     * landing right on the note, which then takes its place.
      * Smaller screens (windows off the canvas) shrink it with a view transition.
      */
     const close = (areasToClose, { push = true } = {}) => {
@@ -187,12 +190,30 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
         canvasApi.setView(landing, true);
 
         closing.forEach((win) => {
-            const note = canvasApi.boxOf(`[data-node="${CSS.escape(win.dataset.areaWindow)}"]`);
+            const noteElement = viewportNote(win.dataset.areaWindow);
             const size = sizes.get(win);
-            const into = note ? ` translate(${note.x}px, ${note.y}px) scale(${note.w / size.w}, ${note.h / size.h})` : '';
 
             win.classList.add('is-shrinking');
-            win.style.transform = `translate(${landing.x}px, ${landing.y}px) scale(${landing.scale})${into}`;
+
+            if (!noteElement) {
+                win.style.transform = `translate(${landing.x}px, ${landing.y}px) scale(${landing.scale})`;
+
+                return;
+            }
+
+            const note = { x: noteElement.offsetLeft, y: noteElement.offsetTop, w: noteElement.offsetWidth, h: noteElement.offsetHeight };
+            const tilt = getComputedStyle(noteElement).getPropertyValue('--tilt').trim() || '0deg';
+            const sx = note.w / size.w;
+            const sy = note.h / size.h;
+
+            // Turn around the note's middle, then squash the window to the note's size.
+            win.style.transform = `translate(${landing.x}px, ${landing.y}px) scale(${landing.scale}) `
+                + `translate(${note.x + note.w / 2}px, ${note.y + note.h / 2}px) rotate(${tilt}) `
+                + `translate(${-note.w / 2}px, ${-note.h / 2}px) scale(${sx}, ${sy})`;
+
+            // The note's 2px edge and 6/7px shadow, undoing the squash so they land at their real size.
+            win.style.borderWidth = `${2 / sy}px ${2 / sx}px`;
+            win.style.boxShadow = `${6 / sx}px ${7 / sy}px 0 #000`;
         });
 
         setTimeout(finish, SHRINK_MS);

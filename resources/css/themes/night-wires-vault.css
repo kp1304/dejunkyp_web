@@ -602,11 +602,27 @@
             transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        /* Closing: shrinks into its note while the camera flies there (same timing), fading as it lands. */
+        /*
+         * Closing: turns back into its note while the camera flies there (same timing).
+         * It empties at once and becomes a blank sheet of note paper; area-navigation.js
+         * sets the transform, edge and shadow so it lands right on the note.
+         */
         .nv-app[data-area-window].is-shrinking {
-            opacity: 0;
+            border-color: #000;
+            border-radius: 0;
+            background: var(--color-dj-paper);
             pointer-events: none;
-            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease-in 0.4s;
+            transition:
+                transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+                background-color 0.3s ease,
+                border-color 0.3s ease,
+                border-radius 0.3s ease,
+                box-shadow 0.3s ease;
+        }
+
+        .nv-app[data-area-window].is-shrinking > * {
+            opacity: 0;
+            transition: opacity 0.15s ease;
         }
 
         /* Maximized: off the canvas, filling the whole screen above everything until restored. */
