@@ -8,6 +8,10 @@
  */
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Where windows sit on the canvas (desktop); smaller screens show them full screen instead.
+const pinnedToCanvas = window.matchMedia('(min-width: 1025px)');
+// Same length as the camera's flight (.nw-world.is-flying) and .nv-app.is-shrinking.
+const SHRINK_MS = 600;
 
 const pathOf = (url) => url.pathname + url.search;
 
@@ -33,10 +37,20 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
     const windowFor = (area) => document.querySelector(`[data-area-window="${CSS.escape(area)}"]`);
     const top = () => (stack.length > 0 ? windowFor(stack[stack.length - 1]) : null);
 
-    const animate = (change) => {
+    /**
+     * `closing` gives the transition its own timing (see night-wires.css):
+     * the window stays in sight while it shrinks into its note.
+     */
+    const animate = (change, { closing = false } = {}) => {
         if (document.startViewTransition && !reduceMotion.matches) {
+            const root = document.documentElement;
+
+            root.classList.toggle('is-closing-window', closing);
+
             // A skipped animation (say, in a background tab) still runs the change.
-            document.startViewTransition(change).ready.catch(() => {});
+            const transition = document.startViewTransition(change);
+            transition.ready.catch(() => {});
+            transition.finished.finally(() => root.classList.remove('is-closing-window'));
         } else {
             change();
         }
@@ -120,14 +134,25 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
         return win;
     };
 
+    /**
+     * On the desktop, the camera flies back to the note of the window closing
+     * while the window shrinks into that note, both at once; then it's gone.
+     * Smaller screens (windows off the canvas) shrink it with a view transition.
+     */
     const close = (areasToClose, { push = true } = {}) => {
-        const closing = areasToClose.map(windowFor).filter(Boolean);
+        const closing = areasToClose.map(windowFor).filter((win) => win && !win.dataset.closing);
 
         if (closing.length === 0) {
             return;
         }
 
+        const landing = canvasApi?.viewOnNode(closing[closing.length - 1].dataset.areaWindow);
+        const inSync = Boolean(landing) && pinnedToCanvas.matches && !reduceMotion.matches;
+        const sizes = new Map(closing.map((win) => [win, { w: win.offsetWidth, h: win.offsetHeight }]));
+
         closing.forEach((win) => {
+            win.dataset.closing = 'true';
+            win.classList.remove('is-maximized');
             stopWindow(win);
             forgetWindow(win.dataset.areaWindow);
         });
@@ -141,7 +166,7 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
             history.pushState(null, '', nextUrl);
         }
 
-        animate(() => {
+        const finish = () => {
             closing.forEach((win) => win.remove());
             refresh();
 
@@ -149,7 +174,28 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
                 next.classList.remove('is-active-window');
                 raise(next.dataset.areaWindow);
             }
+        };
+
+        if (!inSync) {
+            animate(finish, { closing: true });
+
+            return;
+        }
+
+        // Its wire lets go of the window straight away; the camera and the window move together.
+        canvasApi.redraw();
+        canvasApi.setView(landing, true);
+
+        closing.forEach((win) => {
+            const note = canvasApi.boxOf(`[data-node="${CSS.escape(win.dataset.areaWindow)}"]`);
+            const size = sizes.get(win);
+            const into = note ? ` translate(${note.x}px, ${note.y}px) scale(${note.w / size.w}, ${note.h / size.h})` : '';
+
+            win.classList.add('is-shrinking');
+            win.style.transform = `translate(${landing.x}px, ${landing.y}px) scale(${landing.scale})${into}`;
         });
+
+        setTimeout(finish, SHRINK_MS);
     };
 
     const open = async (href, { push = true } = {}) => {

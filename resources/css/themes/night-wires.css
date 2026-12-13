@@ -1608,6 +1608,19 @@
     animation: area-arrive 0.3s ease-out both;
 }
 
+/* Closing: the dark window stays in sight while it shrinks, and the note fades in as it lands. */
+.is-closing-window::view-transition-group(*.area) {
+    animation-duration: 0.5s;
+}
+
+.is-closing-window::view-transition-old(*.area) {
+    animation: area-leave 0.15s ease-in 0.35s both;
+}
+
+.is-closing-window::view-transition-new(*.area) {
+    animation: area-arrive 0.25s ease-out 0.25s both;
+}
+
 @keyframes area-leave {
     to {
         opacity: 0;

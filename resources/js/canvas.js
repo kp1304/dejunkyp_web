@@ -39,7 +39,8 @@ export function initCanvas(viewport, theme, { open = (href) => location.assign(h
         h: element.offsetHeight,
     });
 
-    const fitTo = (elements, animate, maxScale = 1) => {
+    // The view that fits these elements on screen, at most at maxScale.
+    const viewToFit = (elements, maxScale = 1) => {
         const boxes = elements.map(boxOf);
         const left = Math.min(...boxes.map((b) => b.x));
         const top = Math.min(...boxes.map((b) => b.y));
@@ -54,11 +55,15 @@ export function initCanvas(viewport, theme, { open = (href) => location.assign(h
             maxScale,
         );
 
-        view = {
+        return {
             scale,
             x: width / 2 - ((left + right) / 2) * scale,
             y: HEADER_SPACE + height / 2 - ((top + bottom) / 2) * scale,
         };
+    };
+
+    const fitTo = (elements, animate, maxScale = 1) => {
+        view = viewToFit(elements, maxScale);
         apply(animate);
     };
 
@@ -295,6 +300,12 @@ export function initCanvas(viewport, theme, { open = (href) => location.assign(h
             goHome(true);
         },
         focusNode: (slug) => focusNode(slug),
+        // The view that shows a note, without moving there: pass it to setView.
+        viewOnNode: (slug) => {
+            const node = world.querySelector(`[data-node="${CSS.escape(slug)}"]`);
+
+            return node ? viewToFit([node]) : null;
+        },
         setView: (next, animate = false) => {
             hasInteracted = true;
             view = { ...next };
