@@ -30,11 +30,11 @@ return [
             'nodes' => [
                 'about' => ['x' => -760, 'y' => -400, 'wire' => 'tangle', 'tilt' => -5, 'tape' => 'lilac'],
                 'music' => ['x' => -720, 'y' => 250, 'wire' => 'tangle', 'tilt' => 6, 'tape' => 'orange'],
-                'projects' => ['x' => 620, 'y' => -360, 'wire' => 'lan', 'port' => 1],
-                'blog' => ['x' => 620, 'y' => -70, 'wire' => 'lan', 'port' => 2],
+                'projects' => ['x' => 620, 'y' => -360, 'wire' => 'lan', 'port' => 2],
+                'blog' => ['x' => 620, 'y' => -70, 'wire' => 'lan', 'port' => 1],
                 'links' => ['x' => 60, 'y' => 560, 'wire' => 'treasure', 'tilt' => -3],
             ],
-            'switch' => ['x' => 300, 'y' => -80],
+            'switch' => ['x' => 300, 'y' => -460],
             'treasure' => ['x' => 470, 'y' => 368],
             // Awesome links: the chest on the X spilled one treasure per category.
             // Each category takes the next loot shape and colour, in this order.

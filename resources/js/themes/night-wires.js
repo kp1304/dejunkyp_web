@@ -1,6 +1,6 @@
 /**
  * Night Wires: draws three kinds of wire from the PC.
- *  - lan:      tidy right-angle cables through the network switch
+ *  - lan:      tidy right-angle cables plugged into the network switch's sockets
  *  - tangle:   curvy cables that loop and cross
  *  - treasure: a dashed map path to the X mark
  */
@@ -11,6 +11,18 @@ const boxOf = (element) => ({
     w: element.offsetWidth,
     h: element.offsetHeight,
 });
+
+/**
+ * The middle of a socket on the switch's front panel, in canvas pixels.
+ */
+const socketOf = (switchElement, sw, port) => {
+    const socket = switchElement.querySelector(`[data-switch-port="${port}"]`);
+
+    return socket ? {
+        x: sw.x + switchElement.clientLeft + socket.offsetLeft + socket.offsetWidth / 2,
+        y: sw.y + switchElement.clientTop + socket.offsetTop + socket.offsetHeight / 2,
+    } : null;
+};
 
 const wire = (slug, style, d, color) => `
     <g class="nw-wire nw-wire--${style}" data-wire-for="${slug}" style="--wire: var(--color-dj-${color})">
@@ -55,9 +67,11 @@ export default {
         let tangleCount = 0;
         let lanCount = 0;
 
-        if (sw) {
-            const y = sw.y + sw.h / 2;
-            parts.push(wire('switch', 'lan', `M${pc.x + pc.w},${y} H${sw.x}`, 'blue'));
+        // The uplink leaves the PC's side and turns straight into its socket.
+        const uplink = sw && socketOf(switchElement, sw, 'uplink');
+
+        if (uplink) {
+            parts.push(wire('switch', 'lan', `M${pc.x + pc.w},${pc.y + 40} H${uplink.x} V${uplink.y}`, 'blue'));
         }
 
         world.querySelectorAll('[data-node]').forEach((element) => {
@@ -69,11 +83,13 @@ export default {
             const endY = node.y + node.h / 2;
             const into = windows[slug] ? stretch(endX, endY, isLeft ? -1 : 1, windows[slug]) : '';
 
-            if (style === 'lan' && sw) {
-                const port = Number(element.dataset.port || lanCount + 1);
-                const startY = sw.y + 12 + (port - 1) * 10;
-                const turnX = sw.x + sw.w + 40 + lanCount * 22;
-                parts.push(wire(slug, 'lan', `M${sw.x + sw.w},${startY} H${turnX} V${endY} H${endX}${into}`, 'blue'));
+            const socket = style === 'lan' && sw ? socketOf(switchElement, sw, element.dataset.port || lanCount + 1) : null;
+
+            if (socket) {
+                // Cables hang down out of the socket, then run over to the note.
+                const laneY = Math.max(endY, sw.y + sw.h + 24);
+                const turnX = endX - 40 - lanCount * 16;
+                parts.push(wire(slug, 'lan', `M${socket.x},${socket.y} V${laneY} H${turnX} V${endY} H${endX}${into}`, 'blue'));
                 lanCount++;
             } else if (style === 'tangle') {
                 const startX = isLeft ? pc.x : pc.x + pc.w;

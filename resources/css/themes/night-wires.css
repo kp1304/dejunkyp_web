@@ -209,59 +209,76 @@
         background: #000;
     }
 
-    /* Network switch */
+    /* Network switch: a front panel. Cables plug into the sockets (night-wires.js starts them there),
+       so the panel sits under the wires. */
     .nw-switch {
         position: absolute;
-        padding: 10px 12px;
+        z-index: -1;
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        padding: 6px 12px 10px;
         border: 2px solid #3a4f86;
-        border-radius: 8px;
+        border-radius: 6px;
         background: #000;
     }
 
     .nw-switch__ports {
         display: flex;
-        gap: 8px;
+        gap: 6px;
         margin: 0;
         padding: 0;
         list-style: none;
     }
 
+    .nw-switch__uplink,
     .nw-switch__port {
-        position: relative;
-        width: 30px;
-        height: 24px;
-        border-radius: 3px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .nw-switch__number {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        color: var(--color-dj-mist);
+        font: 15px/1 var(--font-screen);
+    }
+
+    .nw-switch__led {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
         background: #1d2a55;
     }
 
-    .nw-switch__port::before {
-        content: '';
-        position: absolute;
-        top: 3px;
-        left: 3px;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--color-dj-orange);
-    }
-
-    .nw-switch__port.is-online::before {
+    .nw-switch__led.is-on {
         background: var(--color-dj-green);
         animation: nw-blink 0.9s steps(1) infinite;
     }
 
-    .nw-switch__port.is-online:nth-child(2n)::before {
+    .nw-switch__port:nth-child(2n) .nw-switch__led.is-on {
         animation-duration: 1.3s;
     }
 
-    .nw-switch__label {
+    /* An RJ45 socket: wide opening, narrow latch slot at the bottom. */
+    .nw-switch__socket {
+        position: relative;
+        width: 22px;
+        height: 18px;
+        background: #1d2a55;
+        clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 72%, 72% 100%, 28% 100%, 28% 72%, 0 72%);
+    }
+
+    /* A plug sits in it. */
+    .nw-switch__socket.is-linked::after {
+        content: '';
         position: absolute;
-        top: 100%;
-        left: 0;
-        margin: 6px 0 0;
-        color: var(--color-dj-mist);
-        font: 18px var(--font-screen);
-        white-space: nowrap;
+        inset: 2px 3px 0;
+        background: var(--color-dj-mist);
+        clip-path: inherit;
     }
 
     /* Notes */

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Http\Controllers;
 
-use App\Content\SiteContent;
 use Tests\TestCase;
 
 class CanvasControllerTest extends TestCase
@@ -90,25 +89,17 @@ class CanvasControllerTest extends TestCase
         $response->assertDontSee('data-sign', false);
     }
 
-    public function test_pc_and_switch_count_only_online_servers(): void
+    public function test_switch_lights_only_the_ports_a_note_is_plugged_into(): void
     {
-        $this->instance(SiteContent::class, new class extends SiteContent
-        {
-            public function servers(): array
-            {
-                return [
-                    ['name' => 'alpha', 'online' => true],
-                    ['name' => 'beta', 'online' => false],
-                    ['name' => 'gamma', 'online' => true],
-                ];
-            }
-        });
+        config(['themes.themes.night-wires.switch.ports' => 4]);
+        config(['themes.themes.night-wires.nodes.projects.port' => 1]);
+        config(['themes.themes.night-wires.nodes.blog.port' => 2]);
 
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSeeText('homelab: 2/3 up');
-        $response->assertSeeText('switch 2/3 up');
+        $response->assertSeeTextInOrder(['Port 1 connected', 'Port 2 connected', 'Port 3 empty', 'Port 4 empty']);
+        $response->assertDontSeeText('Port 5');
     }
 
     public function test_theme_without_its_own_canvas_view_falls_back_to_the_default_theme_view(): void

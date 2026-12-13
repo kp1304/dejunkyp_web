@@ -13,9 +13,9 @@
     <div class="nw-world" data-world>
         <svg class="nw-wires" data-wires aria-hidden="true"></svg>
 
-        <x-themes.night-wires.pc :servers="$servers" />
+        <x-themes.night-wires.pc />
 
-        <x-themes.night-wires.network-switch :servers="$servers" :position="$settings['switch']" />
+        <x-themes.night-wires.network-switch :position="$settings['switch']" :nodes="$settings['nodes']" />
 
         @foreach ($settings['nodes'] as $slug => $layout)
             @isset($nodes[$slug])
