@@ -10,7 +10,8 @@
  */
 
 const DESKTOP = window.matchMedia('(min-width: 1025px)');
-const MARGIN = { top: 88, right: 56, bottom: 96, left: 56 };
+// A strip of canvas stays visible around the window, to grab and move the desktop.
+const MARGIN = { top: 24, right: 32, bottom: 64, left: 32 };
 const CLEARANCE = 80;
 const NUDGE = 120;
 const EVERYTHING = '[data-pc], [data-switch], [data-node], [data-treasure]';

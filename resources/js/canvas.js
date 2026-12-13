@@ -7,7 +7,7 @@
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 2.2;
 const DOCK_SPACE = 96;
-const HEADER_SPACE = 72;
+const HEADER_SPACE = 16;
 const NARROW_WIDTH = 640;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
