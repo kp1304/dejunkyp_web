@@ -53,7 +53,7 @@ class LinkPlacementControllerTest extends TestCase
         $this->app['env'] = 'local';
         $this->withSession(['_token' => 'test-token'])->withHeader('X-CSRF-TOKEN', 'test-token');
 
-        $response = $this->putJson(route('links.placement.update'), ['treasures' => ['tools' => ['x' => 1, 'y' => 2]], 'stops' => []]);
+        $response = $this->putJson(route('links.placement.update'), ['islands' => ['tools' => ['x' => 1, 'y' => 2]]]);
 
         $response->assertNotFound();
         $this->assertFileDoesNotExist($this->content.'/links/_placement.json');
@@ -75,32 +75,30 @@ class LinkPlacementControllerTest extends TestCase
         $this->enableEditing();
 
         $response = $this->putJson(route('links.placement.update'), [
-            'treasures' => ['tools' => ['x' => 1200.4, 'y' => -300]],
-            'stops' => ['beta' => ['x' => 50, 'y' => 60]],
+            'islands' => ['tools' => ['x' => 1200.4, 'y' => -300], 'games' => ['x' => 50, 'y' => 60]],
         ]);
 
         $response->assertOk();
         $response->assertExactJson([
-            'treasures' => ['tools' => ['x' => 1200, 'y' => -300]],
-            'stops' => ['beta' => ['x' => 50, 'y' => 60]],
+            'islands' => ['games' => ['x' => 50, 'y' => 60], 'tools' => ['x' => 1200, 'y' => -300]],
         ]);
 
         $page = $this->get(route('canvas'));
 
         $page->assertOk();
-        $page->assertSee('data-pin-x="1200" data-pin-y="-300"', false);
-        $page->assertSee('data-pin-x="50" data-pin-y="60"', false);
+        $page->assertSeeInOrder(['data-island="tools"', 'data-pin-x="1200" data-pin-y="-300"'], false);
+        $page->assertSeeInOrder(['data-island="games"', 'data-pin-x="50" data-pin-y="60"'], false);
     }
 
     public function test_saving_with_no_pins_unpins_everything(): void
     {
         $this->enableEditing();
-        File::put($this->content.'/links/_placement.json', '{"treasures":{"tools":{"x":1,"y":2}},"stops":{}}');
+        File::put($this->content.'/links/_placement.json', '{"islands":{"tools":{"x":1,"y":2}}}');
 
-        $response = $this->putJson(route('links.placement.update'), ['treasures' => [], 'stops' => []]);
+        $response = $this->putJson(route('links.placement.update'), ['islands' => []]);
 
         $response->assertOk();
-        $response->assertExactJson(['treasures' => [], 'stops' => []]);
+        $response->assertExactJson(['islands' => []]);
         $this->get(route('canvas'))->assertDontSee('data-pin-x', false);
     }
 
@@ -109,20 +107,20 @@ class LinkPlacementControllerTest extends TestCase
         config(['content.editing' => true]);
         $this->app['env'] = 'local';
 
-        $response = $this->putJson(route('links.placement.update'), ['treasures' => [], 'stops' => []]);
+        $response = $this->putJson(route('links.placement.update'), ['islands' => []]);
 
         $response->assertStatus(419);
         $this->assertFileDoesNotExist($this->content.'/links/_placement.json');
     }
 
-    public function test_rejects_a_pin_for_a_link_that_does_not_exist(): void
+    public function test_rejects_a_pin_for_an_island_that_does_not_exist(): void
     {
         $this->enableEditing();
 
-        $response = $this->putJson(route('links.placement.update'), ['treasures' => [], 'stops' => ['nope' => ['x' => 1, 'y' => 2]]]);
+        $response = $this->putJson(route('links.placement.update'), ['islands' => ['nope' => ['x' => 1, 'y' => 2]]]);
 
         $response->assertUnprocessable();
-        $response->assertJsonValidationErrors(['stops.nope' => 'There is no link called nope.']);
+        $response->assertJsonValidationErrors(['islands.nope' => 'There is no island called nope.']);
         $this->assertFileDoesNotExist($this->content.'/links/_placement.json');
     }
 
@@ -130,10 +128,10 @@ class LinkPlacementControllerTest extends TestCase
     {
         $this->enableEditing();
 
-        $response = $this->putJson(route('links.placement.update'), ['treasures' => ['tools' => ['x' => 'left', 'y' => 2]], 'stops' => []]);
+        $response = $this->putJson(route('links.placement.update'), ['islands' => ['tools' => ['x' => 'left', 'y' => 2]]]);
 
         $response->assertUnprocessable();
-        $response->assertJsonValidationErrors('treasures.tools.x');
+        $response->assertJsonValidationErrors('islands.tools.x');
         $this->assertFileDoesNotExist($this->content.'/links/_placement.json');
     }
 }

@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
 class LinkPlacementController extends Controller
 {
     /**
-     * The home canvas in edit mode: drag treasures and stops to pin them.
+     * The home canvas in edit mode: drag Awesome links' islands to pin them.
      */
     public function edit(ThemeManager $themes, SiteContent $content, SiteCanvas $canvas, SiteGraph $graph): View
     {
@@ -28,11 +28,11 @@ class LinkPlacementController extends Controller
     }
 
     /**
-     * Save every pin; anything left out is placed by the planner again.
+     * Save every pin; an island left out is placed for you again.
      */
     public function update(SaveLinkPlacementRequest $request, TreasurePlacement $placement): JsonResponse
     {
-        $placement->save($request->safe()->only(['treasures', 'stops']));
+        $placement->save($request->safe()->only(['islands']));
 
         return response()->json($placement->all());
     }

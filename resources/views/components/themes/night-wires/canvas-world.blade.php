@@ -29,7 +29,7 @@
         @endisset
 
         @if ($treasures)
-            <x-themes.night-wires.treasure-hoard :categories="$treasures" :chest="$settings['treasure']" :hoard="$settings['hoard'] ?? []" :pins="$treasurePlacement->all()" :editing="$editing" />
+            <x-themes.night-wires.link-islands :categories="$treasures" :harbor="$settings['treasure']" :colors="$settings['islands']['colors'] ?? []" :pins="$treasurePlacement->all()['islands']" :editing="$editing" />
         @endif
     </div>
 

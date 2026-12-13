@@ -36,11 +36,10 @@ return [
             ],
             'switch' => ['x' => 300, 'y' => -460],
             'treasure' => ['x' => 470, 'y' => 368],
-            // Awesome links: the chest on the X spilled one treasure per category.
-            // Each category takes the next loot shape and colour, in this order.
-            'hoard' => [
-                'loot' => ['gem', 'barrel', 'crate', 'potion', 'urn', 'scroll', 'sack', 'pot', 'coffer'],
-                'colors' => ['#2fdc6b', '#b48cff', '#36bcf7', '#ff7a1a', '#ff6fae', '#ffd25a', '#7ee0d2', '#9fb0ff', '#e6e1ff'],
+            // Awesome links: one pixel island per category, out in the sea around
+            // everything else. Each island takes the next colour, in this order.
+            'islands' => [
+                'colors' => ['#ff7a1a', '#36bcf7', '#b48cff', '#2fdc6b', '#ffd25a', '#ff6fae', '#7ee0d2', '#9fb0ff'],
             ],
             // How the theme draws each area's vault page. "notes" is the Obsidian
             // look; "database" shows the notes as rows in a database client;

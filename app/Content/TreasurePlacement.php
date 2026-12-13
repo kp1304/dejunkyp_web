@@ -5,9 +5,9 @@ namespace App\Content;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * Where you pinned treasures and stops by hand on /edit/links, kept in
- * links/_placement.json next to the link notes. Anything not pinned is
- * placed by the trail planner as usual.
+ * Where you pinned Awesome links' islands by hand on /edit/links (each
+ * island's top-left corner on the canvas), kept in links/_placement.json
+ * next to the link notes. Islands not pinned are placed for you.
  */
 class TreasurePlacement
 {
@@ -16,26 +16,22 @@ class TreasurePlacement
     public function __construct(private Filesystem $files) {}
 
     /**
-     * @return array{treasures: array<string, array{x: int, y: int}>, stops: array<string, array{x: int, y: int}>}
+     * @return array{islands: array<string, array{x: int, y: int}>}
      */
     public function all(): array
     {
         $saved = $this->files->exists($this->path()) ? json_decode($this->files->get($this->path()), true) : null;
 
-        return [
-            'treasures' => $this->spots($saved['treasures'] ?? []),
-            'stops' => $this->spots($saved['stops'] ?? []),
-        ];
+        return ['islands' => $this->spots($saved['islands'] ?? [])];
     }
 
     /**
-     * @param  array{treasures: array<string, array{x: int|float, y: int|float}>, stops: array<string, array{x: int|float, y: int|float}>}  $placement
+     * @param  array{islands: array<string, array{x: int|float, y: int|float}>}  $placement
      */
     public function save(array $placement): void
     {
         $this->files->put($this->path(), json_encode([
-            'treasures' => $this->spots($placement['treasures']),
-            'stops' => $this->spots($placement['stops']),
+            'islands' => $this->spots($placement['islands']),
         ], JSON_PRETTY_PRINT | JSON_FORCE_OBJECT | JSON_UNESCAPED_SLASHES)."\n");
     }
 

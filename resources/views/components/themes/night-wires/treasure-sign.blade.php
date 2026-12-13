@@ -1,4 +1,4 @@
-{{-- The sign for the stop the ship is at: what the link is, why it's here, and the way out. Filled in by treasure-hoard.js. --}}
+{{-- The sign for the stop the ship is at: what the link is, why it's here, and the way out. Filled in by link-islands.js. --}}
 <section class="nw-sign" data-sign hidden aria-labelledby="nw-sign-title" aria-live="polite">
     <header class="nw-sign__bar">
         <span class="nw-sign__dot" aria-hidden="true"></span>

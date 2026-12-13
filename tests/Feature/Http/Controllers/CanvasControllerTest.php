@@ -33,15 +33,16 @@ class CanvasControllerTest extends TestCase
         $response->assertDontSee('href="'.url('/projects').'"', false);
     }
 
-    public function test_home_page_puts_a_treasure_per_category_and_a_stop_per_link_on_the_canvas(): void
+    public function test_home_page_puts_an_island_per_category_with_a_stop_per_link_on_the_canvas(): void
     {
         config(['content.path' => base_path('tests/Fixtures/content')]);
 
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('data-loot="tools"', false);
-        $response->assertSee('data-loot="games"', false);
+        $response->assertSee('data-island="tools"', false);
+        $response->assertSee('data-island="games"', false);
+        $response->assertSeeText('[TOOLS]');
         $response->assertSee('data-url="https://www.beta.example/page"', false);
         $response->assertSee('aria-label="Tools, stop 2: Delta"', false);
         $response->assertSee('data-sign', false);
@@ -57,7 +58,7 @@ class CanvasControllerTest extends TestCase
         $response->assertDontSee('nw-note--treasure', false);
         $response->assertSee('class="nw-x"', false);
         $response->assertSeeInOrder(['data-treasure', 'data-node="links"'], false);
-        $response->assertSeeInOrder(['data-loot="tools"', 'data-loot="games"', 'data-loot="misc"'], false);
+        $response->assertSeeInOrder(['data-island="tools"', 'data-island="games"', 'data-island="misc"'], false);
     }
 
     public function test_link_text_is_escaped_on_the_canvas(): void
@@ -71,24 +72,24 @@ class CanvasControllerTest extends TestCase
         $response->assertDontSee('Beta <b>bold</b>', false);
     }
 
-    public function test_area_pages_keep_the_treasures_on_the_canvas_behind_their_window(): void
+    public function test_area_pages_keep_the_islands_on_the_canvas_behind_their_window(): void
     {
         config(['content.path' => base_path('tests/Fixtures/content')]);
 
         $response = $this->get(route('vault', ['area' => 'about']));
 
         $response->assertOk();
-        $response->assertSee('data-loot="tools"', false);
+        $response->assertSee('data-island="tools"', false);
     }
 
-    public function test_home_page_has_no_treasures_without_links(): void
+    public function test_home_page_has_no_islands_without_links(): void
     {
         config(['content.path' => base_path('tests/Fixtures/missing')]);
 
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertDontSee('data-hoard', false);
+        $response->assertDontSee('data-isles', false);
         $response->assertDontSee('data-sign', false);
     }
 

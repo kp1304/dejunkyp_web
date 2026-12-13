@@ -1,0 +1,165 @@
+/*
+ * Night Wires: Awesome links as pixel islands (link-islands.js draws and
+ * places them). Blocky land, labels in the PC screen's font, routes on a grid.
+ */
+
+[data-theme='night-wires'] {
+    .nw-isles:not(.is-placed) :is(.nw-isle, .nw-isles__routes) {
+        visibility: hidden;
+    }
+
+    .nw-isles__routes {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1px;
+        height: 1px;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    .nw-route path {
+        fill: none;
+    }
+
+    .nw-route__line {
+        stroke: var(--loot);
+        stroke-width: 6;
+        stroke-dasharray: 6 10;
+    }
+
+    .nw-route__hit {
+        stroke: transparent;
+        stroke-width: 30;
+        pointer-events: stroke;
+        cursor: pointer;
+    }
+
+    .nw-route:hover .nw-route__line,
+    .nw-route.is-picked .nw-route__line {
+        stroke-dasharray: none;
+    }
+
+    .nw-isles.has-pick .nw-route:not(.is-picked) {
+        opacity: 0.35;
+    }
+
+    .nw-isles__wake {
+        fill: none;
+        stroke: var(--color-dj-text);
+        stroke-width: 3;
+        stroke-dasharray: 2 8;
+    }
+
+    .nw-isles__harbor {
+        position: absolute;
+        margin: 34px 0 0 -40px;
+        padding: 0 8px;
+        border: 2px solid var(--color-dj-green);
+        background: var(--color-dj-ink);
+        color: var(--color-dj-green);
+        font: 22px var(--font-screen);
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    .nw-isle {
+        position: absolute;
+    }
+
+    .nw-isle__land {
+        position: absolute;
+        top: 0;
+        left: 0;
+        shape-rendering: crispEdges;
+    }
+
+    .nw-isle__name {
+        position: absolute;
+        top: -38px;
+        left: 0;
+        padding: 0 10px;
+        border: 0;
+        background: var(--loot);
+        color: var(--color-dj-ink);
+        font: 28px/1.2 var(--font-screen);
+        cursor: pointer;
+    }
+
+    .nw-isle__name:hover {
+        background: var(--color-dj-text);
+    }
+
+    .nw-isle__link {
+        position: absolute;
+        padding: 0 8px;
+        border: 2px solid var(--loot);
+        background: var(--color-dj-ink);
+        color: var(--color-dj-text);
+        font: 22px/1.2 var(--font-screen);
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .nw-isle__link:hover,
+    .nw-isle__link.is-here {
+        background: var(--loot);
+        color: var(--color-dj-ink);
+    }
+
+    .nw-isle__num {
+        color: var(--loot);
+    }
+
+    .nw-isle__link:is(:hover, .is-here) .nw-isle__num {
+        color: inherit;
+    }
+
+    .nw-isle__helped {
+        margin-left: 4px;
+        color: var(--color-dj-orange);
+    }
+
+    .nw-isle__link:is(:hover, .is-here) .nw-isle__helped {
+        color: inherit;
+    }
+
+    .nw-isle :is(.nw-isle__name, .nw-isle__link):focus-visible {
+        outline: 3px solid var(--color-dj-text);
+        outline-offset: 2px;
+    }
+
+    .nw-isles.has-pick .nw-isle:not(.is-picked) {
+        opacity: 0.55;
+    }
+
+    /* links.edit: drag an island to pin it. */
+    .nw-isles.is-editing .nw-isle {
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .nw-isles.is-editing .nw-isle :is(.nw-isle__name, .nw-isle__link) {
+        pointer-events: none;
+    }
+
+    .nw-isles.is-editing .nw-isle.is-dragging {
+        z-index: 6;
+        cursor: grabbing;
+        opacity: 0.85;
+    }
+
+    .nw-isle.is-pinned .nw-isle__land {
+        outline: 3px dashed #ffd25a;
+        outline-offset: 6px;
+    }
+
+    .nw-isle.is-selected .nw-isle__name {
+        background: var(--color-dj-text);
+    }
+
+    .nw-isles.is-editing .nw-isle:focus-visible {
+        outline: 3px solid var(--color-dj-blue);
+        outline-offset: 10px;
+    }
+}
