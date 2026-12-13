@@ -5,7 +5,8 @@
  * covers the PC, the wires, a note or another window. The camera centres on
  * it, filling the screen between the header and the dock; from then on it is
  * part of the canvas: panning or zooming moves it too. It can't be moved on
- * its own. Pages inside the same area keep the spot.
+ * its own, but "maximize" lifts it off the canvas to fill the whole screen
+ * until it is restored. Pages inside the same area keep the spot.
  */
 
 const DESKTOP = window.matchMedia('(min-width: 1025px)');
@@ -123,6 +124,16 @@ export function forgetPinnedWindow(area) {
 export function initAreaWindow(win, canvas, signal) {
     const area = win.dataset.areaWindow;
     let stopFollowing = () => {};
+    const maximize = win.querySelector('[data-window-maximize]');
+
+    const setMaximized = (on) => {
+        win.classList.toggle('is-maximized', on);
+
+        if (maximize) {
+            maximize.setAttribute('aria-pressed', String(on));
+            maximize.querySelector('[data-window-maximize-label]').textContent = on ? 'restore' : 'maximize';
+        }
+    };
 
     // Same transform chain as the canvas plus the window's own offset, so the
     // two move as one, even while the camera glides.
@@ -141,6 +152,8 @@ export function initAreaWindow(win, canvas, signal) {
         stopFollowing();
 
         if (!DESKTOP.matches) {
+            setMaximized(false);
+
             for (const property of ['transform', 'width', 'height']) {
                 win.style.removeProperty(property);
             }
@@ -172,5 +185,6 @@ export function initAreaWindow(win, canvas, signal) {
     win.querySelectorAll('[data-window-focus]').forEach((button) => {
         button.addEventListener('click', () => focusWindow(canvas, area), { signal });
     });
+    maximize?.addEventListener('click', () => setMaximized(!win.classList.contains('is-maximized')), { signal });
     signal.addEventListener('abort', () => stopFollowing());
 }

@@ -111,6 +111,19 @@
         color: var(--color-dj-text);
     }
 
+    .nv-focus + .nv-maximize {
+        margin-left: 0;
+    }
+
+    .nv-maximize__shrink,
+    .nv-maximize[aria-pressed='true'] .nv-maximize__grow {
+        display: none;
+    }
+
+    .nv-maximize[aria-pressed='true'] .nv-maximize__shrink {
+        display: inline;
+    }
+
     .nv-focus svg {
         width: 13px;
         height: 13px;
@@ -587,6 +600,17 @@
         /* Glides with the canvas when the camera flies (same timing as .nw-world). */
         .nv-app[data-area-window].is-flying {
             transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Maximized: off the canvas, filling the whole screen above everything until restored. */
+        .nv-app[data-area-window].is-maximized {
+            z-index: 2000;
+            width: 100vw !important;
+            height: 100dvh !important;
+            border-radius: 0;
+            box-shadow: none;
+            transform: none !important;
+            transition: none;
         }
     }
 
