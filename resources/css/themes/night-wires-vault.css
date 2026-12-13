@@ -482,26 +482,10 @@
         background: var(--nv-faint);
     }
 
-    .nv-outline {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .nv-outline a,
     .nv-backlink {
         display: block;
         padding: 3px 0;
         font-size: 14.5px;
-    }
-
-    .nv-outline a {
-        color: var(--nv-soft) !important;
-        text-decoration: none;
-    }
-
-    .nv-outline__h3 a {
-        padding-left: 14px;
     }
 
     .nv-backlink {
