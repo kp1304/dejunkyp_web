@@ -47,14 +47,17 @@ class CanvasControllerTest extends TestCase
         $response->assertSee('data-sign', false);
     }
 
-    public function test_awesome_links_note_lists_every_treasure_in_order(): void
+    public function test_awesome_links_has_no_note_and_its_x_mark_stands_in_for_it(): void
     {
         config(['content.path' => base_path('tests/Fixtures/content')]);
 
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSeeInOrder(['data-hoard-goto="tools"', 'data-hoard-goto="games"', 'data-hoard-goto="misc"'], false);
+        $response->assertDontSee('nw-note--treasure', false);
+        $response->assertSee('class="nw-x"', false);
+        $response->assertSeeInOrder(['data-treasure', 'data-node="links"'], false);
+        $response->assertSeeInOrder(['data-loot="tools"', 'data-loot="games"', 'data-loot="misc"'], false);
     }
 
     public function test_link_text_is_escaped_on_the_canvas(): void

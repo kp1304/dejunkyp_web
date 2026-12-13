@@ -1,15 +1,14 @@
-@props(['slug', 'node', 'layout', 'open' => false, 'legend' => null])
+@props(['slug', 'node', 'layout', 'open' => false])
 
 @php
-    // A note with a legend holds its own buttons, so the note itself can't be one: its heading is.
-    $tag = $legend ? 'div' : ($node['url'] ? 'a' : 'button');
+    $tag = $node['url'] ? 'a' : 'button';
 @endphp
 
 <{{ $tag }}
-    @if ($legend) tabindex="-1" @elseif ($node['url']) href="{{ $node['url'] }}" @else type="button" @endif
-    @class(['nw-note', 'nw-note--'.$layout['wire'], 'nw-note--legend' => $legend, 'is-open' => $open])
+    @if ($node['url']) href="{{ $node['url'] }}" @else type="button" @endif
+    @class(['nw-note', 'nw-note--'.$layout['wire'], 'is-open' => $open])
     data-node="{{ $slug }}"
-    @unless ($legend) data-focus="{{ $slug }}" @endunless
+    data-focus="{{ $slug }}"
     data-wire="{{ $layout['wire'] }}"
     data-tape="{{ $layout['tape'] ?? 'blue' }}"
     @isset($layout['port']) data-port="{{ $layout['port'] }}" @endisset
@@ -22,18 +21,10 @@
         @isset($layout['port'])
             <span class="nw-note__port" aria-hidden="true">port {{ $layout['port'] }}</span>
         @endisset
-        @if ($legend)
-            <button type="button" class="nw-note__head" data-focus="{{ $slug }}">
-                <span class="nw-note__title">{{ $node['title'] }}</span>
-                <span class="nw-note__summary">{{ $node['summary'] }}</span>
-            </button>
-            {{ $legend }}
-        @else
-            <span class="nw-note__title">{{ $node['title'] }}</span>
-            <span class="nw-note__summary">{{ $node['summary'] }}</span>
-            @if ($node['url'])
-                <span class="nw-note__open">Open &rarr;</span>
-            @endif
+        <span class="nw-note__title">{{ $node['title'] }}</span>
+        <span class="nw-note__summary">{{ $node['summary'] }}</span>
+        @if ($node['url'])
+            <span class="nw-note__open">Open &rarr;</span>
         @endif
     </span>
 </{{ $tag }}>
