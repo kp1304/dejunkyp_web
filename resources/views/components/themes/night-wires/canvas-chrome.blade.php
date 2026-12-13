@@ -1,5 +1,5 @@
 {{--
-    The home canvas's header and site.graph, the map you get around with. Area pages show them too, around their windows.
+    The home canvas's site.graph, the map you get around with. Area pages show them too, around their windows.
     site.graph is drawn by site-map.js from the live canvas; the list inside is what shows before (or without) it.
 --}}
 @props(['nodes', 'settings', 'graph', 'current' => null])
@@ -15,11 +15,6 @@
         'big' => ['label' => 'Big map', 'icon' => 'M1 5V1h4M11 1h4v4M15 9v4h-4M5 13H1V9'],
     ];
 @endphp
-
-<header @class(['nw-header', 'nw-chrome--behind' => $current])>
-    <p class="nw-header__name">dejunkyp</p>
-    <p class="nw-header__hint">Drag to look around. Scroll or pinch to zoom. Follow a wire.</p>
-</header>
 
 <section class="nw-map is-bar" data-site-map='@json(['notes' => $mapNotes], JSON_INVALID_UTF8_SUBSTITUTE)' aria-labelledby="nw-map-title">
     <div class="nw-map__body" data-site-map-body>

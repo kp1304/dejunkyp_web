@@ -68,7 +68,6 @@ export function initAreaNavigation(canvas, { startWindow, stopWindow, forgetWind
         document.body.classList.toggle('nv-page', any);
         document.body.classList.toggle('nw-canvas-page', !any);
         canvas.classList.toggle('nw-viewport--behind', any);
-        document.querySelectorAll('.nw-header').forEach((element) => element.classList.toggle('nw-chrome--behind', any));
         document.title = top()?.dataset.title ?? homeTitle;
         changed();
     };

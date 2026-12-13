@@ -596,10 +596,6 @@
             visibility: hidden;
         }
 
-        .nw-chrome--behind {
-            display: none !important;
-        }
-
         /* Phones and tablets show one window at a time: the one in use. */
         .nv-app[data-area-window]:not(.is-active-window) {
             display: none;
